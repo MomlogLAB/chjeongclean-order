@@ -227,7 +227,7 @@
           <p class="note hidden" id="way-note" style="margin:-6px 0 12px"></p></div>
         <label><span>이름 (입금자명과 같게)</span><input id="f-name" placeholder="홍길동"></label>
         <label><span>연락처</span><input id="f-phone" inputmode="numeric" placeholder="01012345678"></label>
-        <label><span id="l-unit">동 / 호수</span><input id="f-unit" placeholder="103동 1201호"></label>
+        <label><span id="l-unit">동 / 호수</span><input id="f-unit" placeholder="000동 0000호"></label>
         <label><span>요청사항 (선택)</span><input id="f-memo" placeholder="국거리는 큼직하게 등"></label>
         <label class="agree"><input type="checkbox" id="f-notify"><span>다음 회차 주문 안내 문자 받기 (선택) <small>마감 전에 한 번 알려드려요. 언제든 그만 받을 수 있어요.</small></span></label>
       </div>
@@ -548,7 +548,7 @@ function drawWay() {
   $("#way-fee").textContent = SHIP.free ? `택배비 ${won(SHIP.fee)} · ${won(SHIP.free)} 이상 무료` : `택배비 ${won(SHIP.fee)}`;
   const ship = isShip();
   $("#l-unit").textContent = ship ? "받는 주소 (도로명 주소 + 동·호수)" : "동 / 호수";
-  $("#f-unit").placeholder = ship ? "서울 서초구 방배로 00, 000동 000호" : "103동 1201호";
+  $("#f-unit").placeholder = ship ? "서울 서초구 방배로 00, 000동 000호" : "000동 0000호";
   $("#way-note").textContent = ship ? ("화·금 오전 11시까지 입금 확인된 주문을 그날 택배로 보내드려요." + (SHIP.note ? " " + SHIP.note : "")) : "";
   $("#way-note").classList.toggle("hidden", !ship);
 }
