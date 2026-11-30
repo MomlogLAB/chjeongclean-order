@@ -75,18 +75,21 @@
   .rv-it .s { color:var(--r); letter-spacing:1px; font-size:15px; } .rv-it .s i { color:#DDD; font-style:normal; }
   .rv-it .who { color:var(--grey); font-size:12px; margin-left:6px; }
   .rv-it .tx { white-space:pre-wrap; word-break:break-word; margin-top:4px; }
-  .rv-it img.th { display:block; width:120px; height:120px; object-fit:cover; border-radius:8px; margin-top:8px; background:#F1F1F1; cursor:pointer; }
+  .rv-it img.th { display:block; width:96px; height:96px; object-fit:cover; border-radius:8px; margin-top:8px; background:#F1F1F1; cursor:pointer; }
   #rv-sum { display:block; width:100%; text-align:left; margin:10px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:14px; font-weight:800; color:var(--ink); }
   #rv-sum.hidden { display:none; } #rv-sum b { color:var(--r); }
   #q-review { border:2px solid var(--g); border-radius:12px; padding:16px; margin-top:8px; background:#fff; }
   #q-review.hidden { display:none; }
-  #r-prev { margin-top:10px; display:flex; gap:10px; align-items:flex-end; } #r-prev.hidden { display:none; }
-  #r-prev img { width:120px; height:120px; object-fit:cover; border-radius:8px; }
+  #r-prev { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; } #r-prev.hidden { display:none; }
+  #r-prev .rp { position:relative; } #r-prev img { display:block; width:84px; height:84px; object-fit:cover; border-radius:8px; }
+  #r-prev .rp button { position:absolute; top:-6px; right:-6px; width:24px; height:24px; border-radius:50%; border:0; background:var(--ink); color:#fff; font-size:15px; font-weight:900; line-height:24px; padding:0; }
+  .rv-it .ths { display:flex; gap:6px; flex-wrap:wrap; }
   .mini { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 10px; font-size:13px; font-weight:800; color:var(--ink); }
   .mini.go { background:var(--g); color:#fff; border-color:var(--g); } .mini:disabled { opacity:.4; }
   #rv-ov { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px; }
-  #rv-ov.hidden { display:none; } #rv-ov img { max-width:100%; max-height:78vh; border-radius:8px; }
-  #rv-ov .rv-acts { display:flex; gap:8px; } #rv-ov a.mini { text-decoration:none; }
+  #rv-ov.hidden { display:none; } #rv-list { flex:1; min-height:0; width:100%; overflow-y:auto; display:flex; flex-direction:column; gap:14px; align-items:center; }
+  #rv-list .pv { display:flex; flex-direction:column; align-items:center; gap:8px; } #rv-list img { max-width:100%; max-height:80vh; border-radius:8px; }
+  #rv-ov a.mini { text-decoration:none; }
   .order { padding:12px 0; border-top:1px solid var(--line); }
   .order .top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
   .order .who { font-weight:900; }
@@ -280,11 +283,11 @@
           <div class="stars" id="stars"></div>
           <textarea id="r-text" rows="5" maxlength="1000" placeholder="고기는 어땠나요? (1,000자까지)"></textarea>
           <div class="note" style="text-align:right;margin-top:4px"><span id="r-cnt">0</span> / 1,000자</div>
-          <label style="display:block;margin-top:8px"><span>사진 (선택 · 1장)</span><input type="file" id="r-photo" accept="image/*"></label>
-          <div id="r-prev" class="hidden"><img id="r-img" alt=""><button type="button" class="mini" id="r-del">사진 빼기</button></div>
-          <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:14px"><input type="checkbox" id="r-pub" checked style="width:20px;height:20px;flex:none;margin-top:2px"><span>주문 화면에 소개해도 좋아요 (이름은 <b>김○○ · 113동</b>처럼 가려서 보여드려요)</span></label>
+          <label style="display:block;margin-top:8px"><span>사진 (선택 · 5장까지 · <span id="r-pn">0</span>/5)</span><input type="file" id="r-photo" accept="image/*" multiple></label>
+          <div id="r-prev" class="hidden"></div>
           <div style="margin-top:12px"><button class="btn" id="r-send" disabled>후기 남기기</button></div>
           <div style="margin-top:8px"><button class="btn ghost" id="r-cancel" type="button">닫기</button></div>
+          <p class="note" style="font-size:11px;margin:12px 0 0">남겨주신 후기와 사진은 이름 일부를 가린 뒤(예: 김○○ · 113동) 청정한우 홍보·마케팅에 활용될 수 있어요.</p>
         </div>
         <p id="q-thanks" class="hidden" style="font-weight:700;margin-top:12px">후기 감사해요. 아빠한테 자랑할게요.</p>
       </div>
@@ -314,7 +317,7 @@
   </main>
 </div>
 
-<div id="rv-ov" class="hidden"><img id="rv-big" alt=""><div class="rv-acts"><a class="mini hidden" id="rv-dl" download="후기사진.jpg">사진 저장</a><button type="button" class="mini" id="rv-x">닫기</button></div></div>
+<div id="rv-ov" class="hidden"><div id="rv-list"></div><button type="button" class="mini" id="rv-x">닫기</button></div>
 <script>
 /* ============ 설정 (여기만 수정) ============ */
 const CONFIG = {
@@ -726,8 +729,9 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 }));
 
 /* 조회 + 후기 */
-let cur = null, stars = 5, Q = { name:"", orders:[] }, rvPhoto = null;
-const RV_CELL = 45000, RV_PARTS = 20;   // 시트 한 칸 5만 자 제한 → 4만5천 자씩 최대 20칸 (사진 약 670KB까지)
+let cur = null, stars = 5, Q = { name:"", orders:[] }, rvPhotos = [];
+const RV_MAXN = 5;   // 후기 한 건에 사진 최대 5장
+const RV_CELL = 45000, RV_PARTS = 19;   // 시트 한 칸 5만 자 제한 → 4만5천 자씩 최대 19칸 (사진 한 장 약 640KB까지)
 const drawStars = () => { $("#stars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-s="${n}" class="${n<=stars?"on":""}">★</button>`).join(""); };
 drawStars();
 $("#stars").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; stars = Number(b.dataset.s); drawStars(); });
@@ -751,13 +755,20 @@ async function rvImage(file) {
     return { full: full.b, thumb: th.b, w: full.w, h: full.h };
   } finally { URL.revokeObjectURL(url); }
 }
-const rvClearPhoto = () => { rvPhoto = null; $("#r-photo").value = ""; $("#r-prev").classList.add("hidden"); $("#r-img").removeAttribute("src"); };
+const rvReset = () => { if (cur) { cur.rid = ""; cur.up = 0; } };   // 사진을 바꾸면 처음부터 다시 올리기
+function rvDrawPhotos() { $("#r-photo").value = "";
+  $("#r-prev").classList.toggle("hidden", !rvPhotos.length);
+  $("#r-prev").innerHTML = rvPhotos.map((p, i) => `<div class="rp"><img src="data:image/jpeg;base64,${p.thumb}" alt=""><button type="button" data-rpx="${i}" aria-label="사진 빼기">×</button></div>`).join("");
+  $("#r-pn").textContent = rvPhotos.length; }
+const rvClearPhoto = () => { rvPhotos = []; rvDrawPhotos(); };
 $("#r-photo").addEventListener("change", async (e) => {
-  const f = e.target.files && e.target.files[0]; if (!f) return rvClearPhoto();
-  try { rvPhoto = await rvImage(f); $("#r-img").src = "data:image/jpeg;base64," + rvPhoto.thumb; $("#r-prev").classList.remove("hidden"); }
-  catch (err) { rvClearPhoto(); alert("이 사진은 올릴 수 없어요. 다른 사진으로 골라 주세요."); }
+  const fs = Array.from(e.target.files || []); if (!fs.length) return;
+  let bad = 0, over = 0; rvReset();
+  for (const f of fs) { if (rvPhotos.length >= RV_MAXN) { over++; continue; } try { rvPhotos.push(await rvImage(f)); } catch (err) { bad++; } rvDrawPhotos(); }
+  rvDrawPhotos();
+  if (over) alert(`사진은 ${RV_MAXN}장까지 올릴 수 있어요.`); else if (bad) alert("올릴 수 없는 사진이 있어서 뺐어요. 다른 사진으로 골라 주세요.");
 });
-$("#r-del").addEventListener("click", rvClearPhoto);
+$("#r-prev").addEventListener("click", (e) => { const b = e.target.closest("[data-rpx]"); if (!b) return; rvPhotos.splice(Number(b.dataset.rpx), 1); rvReset(); rvDrawPhotos(); });
 $("#r-cancel").addEventListener("click", () => { $("#q-review").classList.add("hidden"); cur = null; });
 const rvDone = () => LS.get("cjrv");
 function drawOrders() {
@@ -775,7 +786,7 @@ function drawOrders() {
 $("#q-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-rv]"); if (!b) return;
   const o = Q.orders.find(x => x.no === b.dataset.rv); if (!o) return;
-  cur = { no: o.no, name: Q.name, unit: o.unit || "" }; stars = 5; drawStars(); $("#r-text").value = ""; rvClearPhoto(); $("#r-pub").checked = true; rvReady();
+  cur = { no: o.no, name: Q.name, unit: o.unit || "", rid: "", up: 0 }; stars = 5; drawStars(); $("#r-text").value = ""; rvClearPhoto(); rvReady();
   $("#r-for").textContent = `${o.day ? dayLabel(o.day) + " 받으신 주문 · " : ""}${o.items.filter(i => !i.startsWith("배달비")).join(", ")}`;
   $("#q-thanks").classList.add("hidden"); $("#q-review").classList.remove("hidden"); $("#q-review").scrollIntoView({ behavior:"smooth", block:"start" });
 });
@@ -804,12 +815,16 @@ $("#r-send").addEventListener("click", async () => {
   if (!cur) return;
   const text = $("#r-text").value.trim().slice(0, 1000); if (!text) return;
   const now = kst(), z = (n) => String(n).padStart(2, "0"), at = `${ds(now)} ${z(now.getHours())}:${z(now.getMinutes())}`;
-  const rid = "RV" + ds(now).slice(2).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000);
-  const body = { action:"review", no: cur.no, name: cur.name, unit: cur.unit, stars, text,
-    row: JSON.stringify({ values: [[rid, cur.no, cur.name, cur.unit, stars, text, at, rvPhoto ? "Y" : "", "", $("#r-pub").checked ? "Y" : "N"]] }) };
-  if (rvPhoto) { const parts = []; for (let i = 0; i < rvPhoto.full.length; i += RV_CELL) parts.push(rvPhoto.full.slice(i, i + RV_CELL)); body.photo = JSON.stringify({ values: [[rid, rvPhoto.thumb, ...parts]] }); }
-  const btn = $("#r-send"); btn.disabled = true; btn.textContent = rvPhoto ? "사진 올리는 중…" : "보내는 중…";
-  try { await post(CONFIG.hook.rv, body);
+  if (!cur.rid) { cur.rid = "RV" + ds(now).slice(2).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000); cur.up = 0; }
+  const rid = cur.rid, n = rvPhotos.length, btn = $("#r-send"); btn.disabled = true;
+  try {
+    for (let i = cur.up; i < n; i++) {   // 사진은 한 장씩 따로 올리고(중간에 끊기면 이어서), 마지막에 글을 저장
+      btn.textContent = `사진 올리는 중 (${i + 1}/${n})…`; const p = rvPhotos[i], parts = [];
+      for (let k = 0; k < p.full.length; k += RV_CELL) parts.push(p.full.slice(k, k + RV_CELL));
+      await post(CONFIG.hook.rv, { action:"review", photo: JSON.stringify({ values: [[rid, p.thumb, ...parts]] }) }); cur.up = i + 1;
+    }
+    btn.textContent = "보내는 중…";
+    await post(CONFIG.hook.rv, { action:"review", no: cur.no, name: cur.name, unit: cur.unit, stars, text, photos: n, row: JSON.stringify({ values: [[rid, cur.no, cur.name, cur.unit, stars, text, at, n || ""]] }) });
     const d = rvDone(); d.push(cur.no); LS.set("cjrv", d);
     $("#q-review").classList.add("hidden"); $("#q-thanks").classList.remove("hidden"); $("#r-text").value = ""; rvClearPhoto(); cur = null; drawOrders(); $("#q-thanks").scrollIntoView({ behavior:"smooth", block:"center" }); }
   catch (e) { alert("후기 전송이 안 됐어요. 다시 시도해 주세요."); }
@@ -817,11 +832,11 @@ $("#r-send").addEventListener("click", async () => {
 });
 
 /* ── 이웃 후기 (공개로 바꾼 후기만 메뉴판 시트 Reviews 탭에 들어 있음) ── */
-let RV = [], rvShow = 5; const RVT = {};   // RVT: rid -> 작은 사진
+let RV = [], rvShow = 5; const RVT = {};   // RVT: rid -> 작은 사진들
 const starHtml = (n) => `<span class="s">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
 function loadReviews() {
   gviz("&sheet=Reviews&tq=" + encodeURIComponent("select A,B,C,D,E,F,H where A is not null"), rows => { if (!rows) return;
-    RV = rows.map(c => ({ rid: String(c[0]).trim(), date: String(c[1] || ""), name: String(c[2] || ""), dong: String(c[3] || ""), stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), photo: String(c[6] || "").trim() === "Y" }))
+    RV = rows.map(c => ({ rid: String(c[0]).trim(), date: String(c[1] || ""), name: String(c[2] || ""), dong: String(c[3] || ""), stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), photo: Number(c[6]) || 0 }))
       .filter(r => /^RV/.test(r.rid) && r.text).reverse();
     renderReviews(); });
 }
@@ -831,20 +846,25 @@ function renderReviews() {
   $("#rv-sum").innerHTML = `<b>★ ${avg}</b> · 이웃 후기 ${n}개 보기 ›`;
   const list = RV.slice(0, rvShow);
   $("#rv-pub").innerHTML = `<h2>이웃 후기 <small style="font-size:14px;color:var(--r)">★ ${avg} (${n})</small></h2>` + list.map(r => { const m = r.date.match(/\d{4}-(\d{2})-(\d{2})/);
-    return `<div class="rv-it">${starHtml(r.stars)}<span class="who">${esc(r.name)}${r.dong ? " · " + esc(r.dong) : ""}${m ? ` · ${Number(m[1])}월 ${Number(m[2])}일` : ""}</span><div class="tx">${esc(r.text)}</div>${r.photo ? `<img class="th" data-rid="${esc(r.rid)}" src="${RVT[r.rid] ? "data:image/jpeg;base64," + RVT[r.rid] : BLANK}" alt="후기 사진">` : ""}</div>`; }).join("")
+    return `<div class="rv-it">${starHtml(r.stars)}<span class="who">${esc(r.name)}${r.dong ? " · " + esc(r.dong) : ""}${m ? ` · ${Number(m[1])}월 ${Number(m[2])}일` : ""}</span><div class="tx">${esc(r.text)}</div>${r.photo ? `<div class="ths">${Array.from({ length: r.photo }, (_, i) => `<img class="th" data-rid="${esc(r.rid)}" data-i="${i}" src="${RVT[r.rid] && RVT[r.rid][i] ? "data:image/jpeg;base64," + RVT[r.rid][i] : BLANK}" alt="후기 사진">`).join("")}</div>` : ""}</div>`; }).join("")
     + (n > rvShow ? `<button type="button" class="btn ghost" id="rv-more" style="margin-top:8px">후기 더 보기</button>` : "");
   const need = list.filter(r => r.photo && !RVT[r.rid]).map(r => r.rid); if (!need.length) return;
-  gviz("&sheet=Reviews&tq=" + encodeURIComponent("select A,G where " + need.map(x => `A='${x.replace(/[^A-Za-z0-9-]/g, "")}'`).join(" or ")), rows => { if (!rows) return;
-    rows.forEach(c => { const id = String(c[0]).trim(); if (c[1]) { RVT[id] = String(c[1]); document.querySelectorAll(`img.th[data-rid="${id}"]`).forEach(im => im.src = "data:image/jpeg;base64," + RVT[id]); } }); });
+  gviz("&sheet=ReviewPhotos&tq=" + encodeURIComponent("select A,B where " + need.map(x => `A='${x.replace(/[^A-Za-z0-9-]/g, "")}'`).join(" or ")), rows => { if (!rows) return;
+    need.forEach(id => { RVT[id] = []; }); rows.forEach(c => { const id = String(c[0]).trim(); if (RVT[id] && c[1]) RVT[id].push(String(c[1])); });
+    need.forEach(id => document.querySelectorAll(`img.th[data-rid="${id}"]`).forEach(im => { const t = RVT[id][Number(im.dataset.i)]; if (t) im.src = "data:image/jpeg;base64," + t; })); });
 }
-function rvOpen(src, dl) { $("#rv-big").src = src; $("#rv-dl").classList.toggle("hidden", !dl); if (dl) { $("#rv-dl").href = src; $("#rv-dl").download = dl; } $("#rv-ov").classList.remove("hidden"); }
+function rvOpen(list, at) {   // list: [{ src, dl(저장 파일 이름, 관리자만) }]
+  $("#rv-list").innerHTML = list.map(x => `<div class="pv"><img src="${x.src}" alt="후기 사진">${x.dl ? `<a class="mini" href="${x.src}" download="${esc(x.dl)}">사진 저장</a>` : ""}</div>`).join("");
+  $("#rv-ov").classList.remove("hidden"); const t = $("#rv-list").children[at || 0]; $("#rv-list").scrollTop = 0; if (t && at) t.scrollIntoView();
+}
 $("#rv-x").addEventListener("click", () => $("#rv-ov").classList.add("hidden"));
-$("#rv-ov").addEventListener("click", (e) => { if (e.target.id === "rv-ov") $("#rv-ov").classList.add("hidden"); });
+$("#rv-ov").addEventListener("click", (e) => { if (e.target.id === "rv-ov" || e.target.id === "rv-list") $("#rv-ov").classList.add("hidden"); });
 $("#rv-sum").addEventListener("click", () => $("#rv-pub").scrollIntoView({ behavior:"smooth", block:"start" }));
 $("#rv-pub").addEventListener("click", (e) => {
   if (e.target.id === "rv-more") { rvShow += 10; return renderReviews(); }
-  const im = e.target.closest("img.th"); if (!im) return; const id = im.dataset.rid; if (RVT[id]) rvOpen("data:image/jpeg;base64," + RVT[id]);
-  gviz("&sheet=ReviewPhotos&tq=" + encodeURIComponent(`select * where A='${id.replace(/[^A-Za-z0-9-]/g, "")}'`), rows => { const r = rows && rows[0]; if (r && r.slice(1).join("")) rvOpen("data:image/jpeg;base64," + r.slice(1).join("")); });
+  const im = e.target.closest("img.th"); if (!im) return; const id = im.dataset.rid, at = Number(im.dataset.i) || 0;
+  if (RVT[id] && RVT[id].length) rvOpen(RVT[id].map(t => ({ src: "data:image/jpeg;base64," + t })), at);   // 큰 사진 오기 전까지 작은 사진 먼저
+  gviz("&sheet=ReviewPhotos&tq=" + encodeURIComponent(`select * where A='${id.replace(/[^A-Za-z0-9-]/g, "")}'`), rows => { const L = (rows || []).map(r => r.slice(2).join("")).filter(Boolean); if (L.length && !$("#rv-ov").classList.contains("hidden")) rvOpen(L.map(t => ({ src: "data:image/jpeg;base64," + t })), at); });
 });
 
 
@@ -1046,10 +1066,10 @@ async function rvApi(which, method, path, payload) {
 async function loadRvAdmin() {
   const el = $("#a-rv"); el.classList.remove("hidden"); if (!RVA.rows.length) el.innerHTML = `<h3>후기 관리</h3><p class="note" style="margin:0">불러오는 중…</p>`;
   try {
-    const [a, b] = await Promise.all([ rvApi("db", "GET", "/values:batchGet?ranges=Reviews!A2:J500&ranges=ReviewPhotos!A2:A500"), rvApi("menu", "GET", "/values:batchGet?ranges=Reviews!A2:A500&ranges=ReviewPhotos!A2:A500") ]);
+    const [a, b] = await Promise.all([ rvApi("db", "GET", "/values:batchGet?ranges=Reviews!A2:I500&ranges=ReviewPhotos!A2:A500"), rvApi("menu", "GET", "/values:batchGet?ranges=Reviews!A2:A500&ranges=ReviewPhotos!A2:A500") ]);
     const v = (j, i) => (j && j.valueRanges && j.valueRanges[i] && j.valueRanges[i].values) || [];
     if (!a || !a.valueRanges || !b || !b.valueRanges) throw new Error("load");
-    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: c[3] || "", stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), at: String(c[6] || ""), photo: c[7] === "Y", gift: String(c[8] || ""), ok: c[9] !== "N" })).filter(r => r.rid),
+    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: c[3] || "", stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), at: String(c[6] || ""), photo: Number(c[7]) || 0, gift: String(c[8] || "") })).filter(r => r.rid),
       ph: v(a, 1).map(c => String(c[0] || "").trim()), pub: v(b, 0).map(c => String(c[0] || "").trim()), pubPh: v(b, 1).map(c => String(c[0] || "").trim()) };
     renderRvAdmin();
   } catch (e) { el.innerHTML = `<h3>후기 관리</h3><p class="note" style="margin:0">후기를 불러오지 못했어요. [불러오기]를 다시 눌러 주세요.</p>`; }
@@ -1058,28 +1078,28 @@ function renderRvAdmin() {
   const el = $("#a-rv"), L = RVA.rows.slice().reverse();
   el.innerHTML = `<h3>후기 관리 <small style="font-weight:500;color:#888">${L.length}개 · 공개 ${L.filter(r => RVA.pub.includes(r.rid)).length}개</small></h3>`
     + (L.length ? L.map(r => { const on = RVA.pub.includes(r.rid);
-      return `<div class="re"><div><b>${"★".repeat(r.stars)}</b> ${esc(r.unit)} ${esc(r.name)} <small style="color:#888">· 주문 ${esc(r.no)} · ${esc(r.at)}</small> ${on ? `<span class="st done">공개 중</span>` : `<span class="st">비공개</span>`}${r.ok ? "" : ` <span class="st" style="background:#FDE8E4;color:var(--r)">소개 원치 않음</span>`}</div>
+      return `<div class="re"><div><b>${"★".repeat(r.stars)}</b> ${esc(r.unit)} ${esc(r.name)} <small style="color:#888">· 주문 ${esc(r.no)} · ${esc(r.at)}</small> ${on ? `<span class="st done">공개 중</span>` : `<span class="st">비공개</span>`}</div>
         <div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(r.text)}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${r.photo ? `<button class="mini" data-rvp="${r.rid}">사진 보기·저장</button>` : ""}${on ? `<button class="mini" data-rvh="${r.rid}">숨기기</button>` : `<button class="mini go" data-rvo="${r.rid}" ${r.ok ? "" : "disabled"}>공개하기</button>`}${r.gift ? `<span class="mini" style="color:var(--g)">떡갈비 ${esc(r.gift)}</span>` : `<button class="mini" data-rvg="${r.rid}">떡갈비 증정 체크</button>`}</div></div>`; }).join("")
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${r.photo ? `<button class="mini" data-rvp="${r.rid}">사진 ${r.photo}장 보기·저장</button>` : ""}${on ? `<button class="mini" data-rvh="${r.rid}">숨기기</button>` : `<button class="mini go" data-rvo="${r.rid}">공개하기</button>`}${r.gift ? `<span class="mini" style="color:var(--g)">떡갈비 ${esc(r.gift)}</span>` : `<button class="mini" data-rvg="${r.rid}">떡갈비 증정 체크</button>`}</div></div>`; }).join("")
       : `<p class="note" style="margin:0">아직 들어온 후기가 없어요.</p>`)
     + `<p class="note" style="margin:8px 0 0">후기는 [공개하기]를 눌러야 주문 화면에 보여요. 이름은 김○○ · 113동처럼 가려서 나가요. 새 후기가 오면 메일로도 알려드려요.</p>`;
 }
-async function rvPhotoOf(rid) {   // 비공개 시트에서 사진 한 장 읽기
-  const i = RVA.ph.indexOf(rid); if (i < 0) return null;
-  const j = await rvApi("db", "GET", `/values/ReviewPhotos!B${i + 2}:V${i + 2}`); const c = j && j.values && j.values[0]; if (!c || !c[1]) return null;
-  return { thumb: c[0], parts: c.slice(1).filter(Boolean) };
+async function rvPhotosOf(rid) {   // 비공개 시트에서 이 후기의 사진 전부 읽기
+  const idx = []; RVA.ph.forEach((x, i) => { if (x === rid) idx.push(i + 2); }); if (!idx.length) return [];
+  const j = await rvApi("db", "GET", "/values:batchGet?" + idx.map(n => `ranges=ReviewPhotos!B${n}:V${n}`).join("&"));
+  return ((j && j.valueRanges) || []).map(v => v.values && v.values[0]).filter(c => c && c[1]).map(c => ({ thumb: c[0], parts: c.slice(1).filter(Boolean) }));
 }
 $("#a-rv").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-rvp],button[data-rvo],button[data-rvh],button[data-rvg]"); if (!b) return;
   const rid = b.dataset.rvp || b.dataset.rvo || b.dataset.rvh || b.dataset.rvg, r = RVA.rows.find(x => x.rid === rid); if (!r) return;
   const label = b.textContent; b.disabled = true; b.textContent = "처리 중…";
   try {
-    if (b.dataset.rvp) { const p = await rvPhotoOf(rid); if (!p) throw new Error("photo"); rvOpen("data:image/jpeg;base64," + p.parts.join(""), `후기_${r.unit}_${rid}.jpg`.replace(/\s/g, "")); }
+    if (b.dataset.rvp) { const P = await rvPhotosOf(rid); if (!P.length) throw new Error("photo"); rvOpen(P.map((p, i) => ({ src: "data:image/jpeg;base64," + p.parts.join(""), dl: `후기_${r.unit}_${rid}_${i + 1}.jpg`.replace(/\s/g, "") }))); }
     else if (b.dataset.rvo) {
       if (!confirm(`이 후기를 주문 화면에 공개할까요?\n\n${maskName(r.name)}${dongOf(r.unit) ? " · " + dongOf(r.unit) : ""}\n${r.text.slice(0, 80)}`)) return;
-      let p = null; if (r.photo) { p = await rvPhotoOf(rid); if (!p) throw new Error("photo"); }
-      if (p) { const j = await rvApi("menu", "POST", "/values/ReviewPhotos!A:A:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { values: [[rid, ...p.parts]] }); if (!j || !j.updates) throw new Error("save"); }
-      const j2 = await rvApi("menu", "POST", "/values/Reviews!A:A:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { values: [[rid, r.at.slice(0, 10), maskName(r.name), dongOf(r.unit), r.stars, r.text, p ? p.thumb : "", p ? "Y" : ""]] }); if (!j2 || !j2.updates) throw new Error("save");
+      let P = []; if (r.photo) { P = await rvPhotosOf(rid); if (!P.length) throw new Error("photo"); }
+      for (const p of P) { const j = await rvApi("menu", "POST", "/values/ReviewPhotos!A:A:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { values: [[rid, p.thumb, ...p.parts]] }); if (!j || !j.updates) throw new Error("save"); }
+      const j2 = await rvApi("menu", "POST", "/values/Reviews!A:A:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS", { values: [[rid, r.at.slice(0, 10), maskName(r.name), dongOf(r.unit), r.stars, r.text, "", P.length || ""]] }); if (!j2 || !j2.updates) throw new Error("save");
       await loadRvAdmin(); loadReviews();
     }
     else if (b.dataset.rvh) {
