@@ -72,7 +72,9 @@
   .review b { color:var(--y); text-shadow:0 0 1px #999; }
   .hidden { display:none; }
   .rv-it { padding:14px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.6; }
-  .rv-it .s { color:var(--r); letter-spacing:1px; font-size:15px; } .rv-it .s i { color:#DDD; font-style:normal; }
+  .rv-it .s, .re .s { color:var(--r); letter-spacing:1px; font-size:15px; } .rv-it .s i, .re .s i { color:#DDD; font-style:normal; }
+  .hf, .stars button.hf { background:linear-gradient(90deg, var(--r) 50%, #DDD 50%); -webkit-background-clip:text; background-clip:text; color:transparent !important; -webkit-text-fill-color:transparent; font-style:normal; }
+  .stars { display:flex; align-items:center; } .stars .sv { margin-left:10px; font-size:18px; font-weight:900; color:var(--r); }
   .rv-it .who { color:var(--grey); font-size:12px; margin-left:6px; }
   .rv-it .tx { white-space:pre-wrap; word-break:break-word; margin-top:4px; }
   .rv-it img.th { display:block; width:96px; height:96px; object-fit:cover; border-radius:8px; margin-top:8px; background:#F1F1F1; cursor:pointer; }
@@ -732,9 +734,9 @@ document.querySelectorAll("nav button").forEach(b => b.addEventListener("click",
 let cur = null, stars = 5, Q = { name:"", orders:[] }, rvPhotos = [];
 const RV_MAXN = 5;   // 후기 한 건에 사진 최대 5장
 const RV_CELL = 45000, RV_PARTS = 19;   // 시트 한 칸 5만 자 제한 → 4만5천 자씩 최대 19칸 (사진 한 장 약 640KB까지)
-const drawStars = () => { $("#stars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-s="${n}" class="${n<=stars?"on":""}">★</button>`).join(""); };
+const drawStars = () => { $("#stars").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-s="${n}" class="${n<=stars?"on":n-0.5===stars?"hf":""}">★</button>`).join("") + `<span class="sv">${stars}점</span>`; };   // 별 왼쪽 반을 누르면 0.5점
 drawStars();
-$("#stars").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; stars = Number(b.dataset.s); drawStars(); });
+$("#stars").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; const q = b.getBoundingClientRect(); stars = Number(b.dataset.s) - (e.clientX && e.clientX < q.left + q.width / 2 ? 0.5 : 0); drawStars(); });
 const rvReady = () => { const t = $("#r-text").value; $("#r-cnt").textContent = t.length.toLocaleString("ko-KR"); $("#r-send").disabled = !t.trim(); };
 $("#r-text").addEventListener("input", rvReady);
 const maskName = (n) => { const t = String(n || "").replace(/\s/g, ""); return t ? t[0] + "○".repeat(Math.max(1, Math.min(2, t.length - 1))) : "이웃"; };
@@ -833,10 +835,11 @@ $("#r-send").addEventListener("click", async () => {
 
 /* ── 이웃 후기 (공개로 바꾼 후기만 메뉴판 시트 Reviews 탭에 들어 있음) ── */
 let RV = [], rvShow = 5; const RVT = {};   // RVT: rid -> 작은 사진들
-const starHtml = (n) => `<span class="s">${"★".repeat(n)}<i>${"★".repeat(5 - n)}</i></span>`;
+const starNum = (v) => Math.max(0.5, Math.min(5, Math.round((Number(v) || 0) * 2) / 2));   // 0.5점 단위
+const starHtml = (n) => { const f = Math.floor(n), h = n > f ? 1 : 0; return `<span class="s">${"★".repeat(f)}${h ? `<i class="hf">★</i>` : ""}<i>${"★".repeat(5 - f - h)}</i></span>`; };
 function loadReviews() {
   gviz("&sheet=Reviews&tq=" + encodeURIComponent("select A,B,C,D,E,F,H where A is not null"), rows => { if (!rows) return;
-    RV = rows.map(c => ({ rid: String(c[0]).trim(), date: String(c[1] || ""), name: String(c[2] || ""), dong: String(c[3] || ""), stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), photo: Number(c[6]) || 0 }))
+    RV = rows.map(c => ({ rid: String(c[0]).trim(), date: String(c[1] || ""), name: String(c[2] || ""), dong: String(c[3] || ""), stars: starNum(c[4]), text: String(c[5] || ""), photo: Number(c[6]) || 0 }))
       .filter(r => /^RV/.test(r.rid) && r.text).reverse();
     renderReviews(); });
 }
@@ -1069,7 +1072,7 @@ async function loadRvAdmin() {
     const [a, b] = await Promise.all([ rvApi("db", "GET", "/values:batchGet?ranges=Reviews!A2:I500&ranges=ReviewPhotos!A2:A500"), rvApi("menu", "GET", "/values:batchGet?ranges=Reviews!A2:A500&ranges=ReviewPhotos!A2:A500") ]);
     const v = (j, i) => (j && j.valueRanges && j.valueRanges[i] && j.valueRanges[i].values) || [];
     if (!a || !a.valueRanges || !b || !b.valueRanges) throw new Error("load");
-    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: c[3] || "", stars: Math.max(1, Math.min(5, Math.round(Number(c[4]) || 0))), text: String(c[5] || ""), at: String(c[6] || ""), photo: Number(c[7]) || 0, gift: String(c[8] || "") })).filter(r => r.rid),
+    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: c[3] || "", stars: starNum(c[4]), text: String(c[5] || ""), at: String(c[6] || ""), photo: Number(c[7]) || 0, gift: String(c[8] || "") })).filter(r => r.rid),
       ph: v(a, 1).map(c => String(c[0] || "").trim()), pub: v(b, 0).map(c => String(c[0] || "").trim()), pubPh: v(b, 1).map(c => String(c[0] || "").trim()) };
     renderRvAdmin();
   } catch (e) { el.innerHTML = `<h3>후기 관리</h3><p class="note" style="margin:0">후기를 불러오지 못했어요. [불러오기]를 다시 눌러 주세요.</p>`; }
@@ -1078,7 +1081,7 @@ function renderRvAdmin() {
   const el = $("#a-rv"), L = RVA.rows.slice().reverse();
   el.innerHTML = `<h3>후기 관리 <small style="font-weight:500;color:#888">${L.length}개 · 공개 ${L.filter(r => RVA.pub.includes(r.rid)).length}개</small></h3>`
     + (L.length ? L.map(r => { const on = RVA.pub.includes(r.rid);
-      return `<div class="re"><div><b>${"★".repeat(r.stars)}</b> ${esc(r.unit)} ${esc(r.name)} <small style="color:#888">· 주문 ${esc(r.no)} · ${esc(r.at)}</small> ${on ? `<span class="st done">공개 중</span>` : `<span class="st">비공개</span>`}</div>
+      return `<div class="re"><div>${starHtml(r.stars)} <b>${r.stars}점</b> ${esc(r.unit)} ${esc(r.name)} <small style="color:#888">· 주문 ${esc(r.no)} · ${esc(r.at)}</small> ${on ? `<span class="st done">공개 중</span>` : `<span class="st">비공개</span>`}</div>
         <div style="white-space:pre-wrap;word-break:break-word;margin-top:4px">${esc(r.text)}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${r.photo ? `<button class="mini" data-rvp="${r.rid}">사진 ${r.photo}장 보기·저장</button>` : ""}${on ? `<button class="mini" data-rvh="${r.rid}">숨기기</button>` : `<button class="mini go" data-rvo="${r.rid}">공개하기</button>`}${r.gift ? `<span class="mini" style="color:var(--g)">떡갈비 ${esc(r.gift)}</span>` : `<button class="mini" data-rvg="${r.rid}">떡갈비 증정 체크</button>`}</div></div>`; }).join("")
       : `<p class="note" style="margin:0">아직 들어온 후기가 없어요.</p>`)
