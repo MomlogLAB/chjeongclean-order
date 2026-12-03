@@ -71,6 +71,14 @@
   .review { padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
   .review b { color:var(--y); text-shadow:0 0 1px #999; }
   .hidden { display:none; }
+  .gbtn { display:flex; width:100%; text-align:left; justify-content:space-between; align-items:flex-start; gap:10px; border:0; border-left:4px solid var(--g); font-family:inherit; cursor:pointer; }
+  .gbtn .gt { flex:1; } .gbtn .gc { flex:none; font-size:12px; font-weight:700; color:var(--g); white-space:nowrap; padding-top:2px; } .gbtn .gc b { color:var(--r); }
+  .gbtn:not(.on) { margin:8px 0 0; }
+  .shead { margin:26px 0 2px; padding:0 2px 6px; font-size:19px; font-weight:900; color:var(--ink); border-bottom:3px solid var(--g); }
+  .shead small { display:block; font-size:12px; font-weight:700; color:var(--grey); margin-top:2px; }
+  .vsel { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .vsel button { border:1.5px solid var(--line); background:#fff; border-radius:20px; padding:4px 10px; font-size:12px; font-weight:800; color:var(--grey); font-family:inherit; }
+  .vsel button.on { border-color:var(--g); background:var(--mint); color:var(--g); } .vsel button i { font-style:normal; color:var(--r); }
   .rv-it { padding:14px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.6; }
   .rv-it .s, .re .s { color:var(--r); letter-spacing:1px; font-size:15px; } .rv-it .s i, .re .s i { color:#DDD; font-style:normal; }
   .hf, .stars button.hf { background:linear-gradient(90deg, var(--r) 50%, #DDD 50%); -webkit-background-clip:text; background-clip:text; color:transparent !important; -webkit-text-fill-color:transparent; font-style:normal; }
@@ -415,13 +423,38 @@ USE_IDS.forEach(id => { const i = PRODUCTS.findIndex(p => p.id === id); if (i < 
   b.use = "구이용"; b.label = b.name;
   const m = b.name.match(/^(.*?)(\s*\(.*\))?$/);
   PRODUCTS.splice(i + 1, 0, { ...b, id: id + "s", src: id, use: "수육·보쌈용", label: b.name, name: `${m[1]} 수육·보쌈용${m[2] || ""}` }); });
+/* ── 메뉴 정리: 육회 통합 · 한 줄에서 고르기 · 묶음 순서 ──
+   group 값은 그대로 둔다 (문자 안내·지난 주문 표시에서 씀). 화면에 보이는 묶음만 dg 로 따로 정한다. */
+const G_YUK = "한우 1+/1++ · 육회·육사시미", G_EV = "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)", G_WITH = "육회랑 같이 많이 담는 구이";
+const YUK_NOTE = "꾸리살·우둔살·삼각살 중 그날 가장 좋은 부위로 손질해요";
+(() => { const at = (id) => PRODUCTS.findIndex(x => x.id === id), get = (id) => PRODUCTS[at(id)], take = (id) => PRODUCTS.splice(at(id), 1)[0];
+  get("b23").off = true; get("b24").off = true;                // 우둔살 육회·육사시미: 메뉴에서는 숨김 (지난 주문 표시용으로 목록에는 남김)
+  get("b30").name = "육회"; get("b31").name = "육사시미";      // 부위 통합
+  const top = ["b30","b31","b37","b38"].map(take), ev = ["b39","b40"].map(take), gu = ["b03","b06","b28"].map(take); gu.forEach(x => { x.dg = G_WITH; });
+  PRODUCTS.unshift(...top, ...ev, ...gu);
+  const dk = ["p18","p17"].map(take), cj = take("p19"); PRODUCTS.splice(at("p21") + 1, 0, ...dk, cj);   // 돈까스용은 안심·등심 줄에서 고름, 찌개거리는 같은 묶음으로
+})();
+const DG = (p) => p.dg || p.group;
+function menuNotes() { ["b30","b31"].forEach(id => { const p = PRODUCTS.find(x => x.id === id); if (p && !p.note) p.note = YUK_NOTE; }); }   // 메뉴판 시트에 설명이 비어 있으면 기본 설명
+menuNotes();
+const VAR = {};   // 한 줄에서 고르는 품목: 대표 id -> [[id, 버튼 글자], ...]
+USE_IDS.forEach(id => { VAR[id] = [[id, "구이용"], [id + "s", "수육·보쌈용"]]; });
+VAR.p20 = [["p20", "덩어리"], ["p18", "돈까스용"]]; VAR.p21 = [["p21", "덩어리"], ["p17", "돈까스용"]];
+const VAR_OF = {}; Object.entries(VAR).forEach(([k, v]) => v.slice(1).forEach(x => { VAR_OF[x[0]] = k; }));
+const sel = {};   // 대표 id -> 지금 고른 id
+const OPEN_G = new Set([G_YUK, G_EV, G_WITH]);   // 처음부터 펼쳐 두는 묶음
+const G1_NAME = "디방 1등 메뉴", OPEN_G_TOP = [G_YUK, G_EV, G_WITH];
+// 큰 구분(한우 1+/1++ · 한돈) 아래에 작은 묶음을 두고, 작은 묶음 이름에서는 앞머리를 뗌
+const SECT = (g) => OPEN_G_TOP.includes(g) ? "" : /^한우 1\+\/1\+\+/.test(g) ? "1+, 1++ 한우" : /^한돈/.test(g) ? "한돈" : /^LA갈비/.test(g) ? "LA갈비 (미국산)" : "";
+const GNAME = (g) => g === G_YUK ? G1_NAME : g === "한돈" ? "안심 · 등심 · 찌개거리" : /^LA갈비/.test(g) ? "찜용 · 탕용" : g.replace(/^한우 1\+\/1\+\+ · /, "").replace(/^한돈 · /, "");
 const PB = (p) => p.src ? PRODUCTS.find(x => x.id === p.src) : p;   // 사진·메뉴판 값은 원래 품목 것을 씀
 function syncUse() { PRODUCTS.forEach(p => { if (!p.src) return; const b = PB(p); ["geun","per100","price","status","flat"].forEach(k => { p[k] = b[k]; }); p.note = ""; p.photoVer = ""; }); }
 
 const GROUP_NOTE = {
+  "육회랑 같이 많이 담는 구이": "육회 주문하신 분들이 가장 많이 같이 담은 구이예요 (한우 1+/1++).",
   "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)": "이 가격은 이번 물량 한정 금액입니다 · 300g부터 주문 · 물량이 소진되면 조기 마감돼요.",
-  "한우 1+/1++ · 구이용": "등급은 그날 들어온 소에 따라 1+ 또는 1++. 스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.",
-  "한우 1+/1++ · 육회·육사시미": "기본 소스가 함께 제공돼요. 픽업 당일 손질해요. 받으신 날 바로 드세요 (냉장 보관).",
+  "한우 1+/1++ · 구이용": "스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.",
+  "한우 1+/1++ · 육회·육사시미": "육회는 픽업 당일 손질해요. 받는 즉시 냉장 보관해 주세요.",
   "한우 1+/1++ · 갈비": "갈비는 600g 단위예요.",
   "한돈 · 갈비": "갈비는 600g 단위예요.",
   "LA갈비 · 미국산": "원산지 미국산 · 600g 단위예요.",
@@ -469,7 +502,7 @@ function applyCatalog(rows) {
     p.photoVer = String(c[8] || "").trim();   // 사장님 페이지에서 올린 사진이 있으면 버전 값이 들어 있음
     n++;
   });
-  syncUse();
+  syncUse(); menuNotes();
   if (n) CATALOG_AT = Date.now();
   return n > 0;
 }
@@ -601,12 +634,19 @@ function render() {
   $("#b-count").textContent = countdown(B.close);
   const totalQty = Object.values(qty).reduce((a,b)=>a+b,0);
   $("#b-left").textContent = "매주 화·금 오후 4:30~5:30 · 무인택배함";
-  let lastG = "";
-  $("#items").innerHTML = PRODUCTS.map(p => (p.group !== lastG ? (lastG = p.group, `<div class="ghead">${p.group}${GROUP_NOTE[p.group] ? `<small>${GROUP_NOTE[p.group]}</small>` : ""}</div>`) : "") + `
+  let lastG = "", lastS = "";
+  const gCount = {}, gSel = {}; PRODUCTS.forEach(p => { if (p.off) return; const g = DG(p); if (!VAR_OF[p.id]) gCount[g] = (gCount[g] || 0) + 1; if (qty[p.id]) gSel[g] = (gSel[g] || 0) + 1; });
+  $("#items").innerHTML = PRODUCTS.map(p0 => { if (p0.off || VAR_OF[p0.id]) return "";
+    const g = DG(p0), open = OPEN_G.has(g) || gSel[g];
+    const sc = SECT(g), shead = g !== lastG && sc !== lastS ? (lastS = sc, sc ? `<div class="shead">${sc}</div>` : "") : "";
+    const head = shead + (g !== lastG ? (lastG = g, `<button type="button" class="ghead gbtn${open ? " on" : ""}" data-g="${esc(g)}"><span class="gt">${GNAME(g)}${open && GROUP_NOTE[g] ? `<small>${GROUP_NOTE[g]}</small>` : ""}</span><span class="gc">${gSel[g] ? `<b>${gSel[g]}개 담음</b> · ` : ""}${gCount[g]}개 ${open ? "▴" : "▾"}</span></button>`) : "");
+    if (!open) return head;
+    const V = VAR[p0.id], act = V ? (sel[p0.id] || (V.find(v => qty[v[0]]) || V[0])[0]) : p0.id, p = PRODUCTS.find(x => x.id === act);
+    return head + `
     <div class="item${p.status === "품절" ? " soldout" : ""}">
       ${hasPhoto(p) ? `<div class="tcol"><button class="thumb" data-zoom="${p.id}" aria-label="${p.name} 사진 크게 보기"><img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${p.name}" loading="lazy"></button>${CAP_IDS.includes(p.id) ? `<small class="tcap">${capOf(p.id)}</small>` : ""}</div>` : ""}
       <div class="info">
-        <div class="name">${p.use ? `${p.label}<span class="bdg us${p.src ? " bo" : ""}">${p.use}</span>` : p.name}${p.status === "예약" ? '<span class="bdg rs">예약</span>' : p.status === "품절" ? '<span class="bdg so">품절</span>' : ""}</div>${p.src ? `<div class="inote">주문하신 양만큼 한 덩어리로 드려요</div>` : p.note && !(p.use && /보쌈|수육/.test(p.note)) ? `<div class="inote">${esc(p.note)}</div>` : ""}${p.status === "예약" ? '<div class="rnote">예약 상품 · 입고되면 안내드려요</div>' : ""}
+        <div class="name">${V ? (p0.label || p0.name) : p.name}${p.status === "예약" ? '<span class="bdg rs">예약</span>' : p.status === "품절" ? '<span class="bdg so">품절</span>' : ""}</div>${V ? `<div class="vsel">${V.map(v => `<button type="button" data-var="${v[0]}" data-base="${p0.id}" class="${v[0] === act ? "on" : ""}">${v[1]}${qty[v[0]] ? ` <i>${amtLabel(PRODUCTS.find(x => x.id === v[0]), qty[v[0]])}</i>` : ""}</button>`).join("")}</div>` : ""}${p.src ? `<div class="inote">주문하신 양만큼 한 덩어리로 드려요</div>` : p.note && !(p.use && /보쌈|수육/.test(p.note)) ? `<div class="inote">${esc(p.note)}</div>` : ""}${p.status === "예약" ? '<div class="rnote">예약 상품 · 입고되면 안내드려요</div>' : ""}
         <div class="price">${p.geun ? `<span class="p100">100g ${won(p.per100)}${p.flat ? ` + ${won(p.flat)}` : ""}</span><small class="geun">${p.flat ? `양에 상관없이 ${won(p.flat)} 추가` : `1근 ${won(p.geun)}`}</small>` : p.price ? won(p.price) : '<span class="sise">시세 · 주문 후 금액 안내</span>'}</div>
       </div>
       <div class="step">
@@ -614,7 +654,7 @@ function render() {
         <span class="amt">${p.status === "품절" ? `<b style="color:#999">품절</b><small>다음에 만나요</small>` : qty[p.id] ? `<b>${amtLabel(p, qty[p.id])}</b><small>${amtSub(p, qty[p.id])}</small>` : `<b>0</b><small>${amtLabel(p,unitOf(p).min)}부터</small>`}</span>
         <button class="plus" data-id="${p.id}" data-d="1" ${p.status === "품절" ? "disabled" : ""}>+</button>
       </div>
-    </div>`).join("");
+    </div>`; }).join("");
   const items = PRODUCTS.filter(p => (qty[p.id]||0) > 0);
   const goods = items.reduce((s,p) => s + p.price*qty[p.id] + (p.flat||0), 0);
   const hasSise = items.some(p => !p.price);
@@ -633,6 +673,8 @@ document.addEventListener("click", async (e) => {
   const z = e.target.closest("[data-zoom]");
   if (z) { const p = PRODUCTS.find(x => x.id === z.dataset.zoom); const d = document.createElement("div"); d.className = "zoom";
     d.innerHTML = `<img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${p.name}"><p>${p.name}${CAP_IDS.includes(p.id) ? ` · ${capOf(p.id).replace("<br>"," · ")}` : ""}<br><small style="font-weight:400">눌러서 닫기</small></p>`; d.addEventListener("click", () => d.remove()); document.body.appendChild(d); return; }
+  const gh = e.target.closest("[data-g]"); if (gh) { const g = gh.dataset.g; OPEN_G.has(g) ? OPEN_G.delete(g) : OPEN_G.add(g); render(); return; }
+  const vb = e.target.closest("[data-var]"); if (vb) { sel[vb.dataset.base] = vb.dataset.var; render(); return; }
   const b = e.target.closest("[data-id]"); if (!b) return;
   const id = b.dataset.id, d = Number(b.dataset.d);
   const pp = PRODUCTS.find(x => x.id === id); if (pp.status === "품절") return;
