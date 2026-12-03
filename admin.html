@@ -46,6 +46,7 @@
   .hint { font-size:13px; color:var(--grey); padding:8px 18px 0; line-height:1.5; }
 
   .ghead { margin:18px 16px 8px; font-size:14px; font-weight:900; color:var(--g); }
+  .shead { margin:28px 16px 0; padding-bottom:6px; font-size:18px; font-weight:900; border-bottom:3px solid var(--g); }
   .card { background:#fff; margin:0 12px 10px; border-radius:16px; padding:14px; border:2px solid transparent; box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .card.dirty { border-color:var(--g); }
   .card.st-품절 { background:#FAFAFA; }
@@ -278,7 +279,7 @@ function custPrice(r) {   // 손님 화면에 계산되는 값
 function card(r) {
   const isG = r.gram;
   return `<div class="card st-${r.status}${isDirty(r) ? " dirty" : ""}" data-id="${r.id}">
-    <div class="nm">${esc(r.name)}${isDirty(r) ? '<span class="chg">바뀜</span>' : ""}</div>
+    <div class="nm">${esc(NAME_AS[r.id] || r.name)}${isDirty(r) ? '<span class="chg">바뀜</span>' : ""}</div>
     <div class="seg">${["판매중","예약","품절"].map(s => `<button data-s="${s}" class="${r.status === s ? "on" : ""}">${s}</button>`).join("")}</div>
     <div class="prices">${isG
       ? `<div class="fld"><label>100g 가격</label><div class="in"><input inputmode="numeric" data-k="per100" value="${r.per100 || ""}"><span>원</span></div></div>
@@ -293,17 +294,36 @@ function card(r) {
   </div>`;
 }
 
+/* 손님 주문 화면과 같은 순서·묶음으로 보여 주기 (시트 줄 순서와 group 값은 그대로) */
+const G_YUK = "한우 1+/1++ · 육회·육사시미", G_WITH = "육회랑 같이 많이 담는 구이";
+const HIDE = ["b23","b24"];                                   // 육회 통합으로 메뉴에서 뺀 줄
+const NAME_AS = { b30:"육회", b31:"육사시미" };
+const TOP = ["b30","b31","b37","b38","b39","b40","b03","b06","b28"], AFTER = { p18:"p21", p17:"p21", p19:"p21" };
+const DGA = (r) => ["b03","b06","b28"].includes(r.id) ? G_WITH : ["p17","p18","p19"].includes(r.id) ? "한돈" : r.group;
+const SECT = (g) => (g === G_YUK || g === G_WITH || g.includes("이벤트")) ? "" : /^한우 1\+\/1\+\+/.test(g) ? "1+, 1++ 한우" : /^한돈/.test(g) ? "한돈" : /^LA갈비/.test(g) ? "LA갈비 (미국산)" : "";
+const GNAME = (g) => g === G_YUK ? "디방 1등 메뉴" : g === "한돈" ? "안심 · 등심 · 찌개거리" : /^LA갈비/.test(g) ? "찜용 · 탕용" : g.replace(/^한우 1\+\/1\+\+ · /, "").replace(/^한돈 · /, "");
+const SHOWN = () => ROWS.filter(r => !HIDE.includes(r.id));
+function ordered() {
+  const rest = SHOWN().filter(r => !TOP.includes(r.id) && !AFTER[r.id]), out = TOP.map(id => ROWS.find(r => r.id === id)).filter(Boolean);
+  const gi = {}; rest.forEach((r, i) => { const g = DGA(r); if (!(g in gi)) gi[g] = i; });   // 나중에 추가한 메뉴도 같은 묶음 안에 보이게
+  rest.map((r, i) => [r, i]).sort((x, y) => gi[DGA(x[0])] - gi[DGA(y[0])] || x[1] - y[1]).forEach(x => { out.push(x[0]);
+    Object.keys(AFTER).forEach(id => { if (AFTER[id] === x[0].id) { const m = ROWS.find(r => r.id === id); if (m) out.push(m); } }); });
+  Object.keys(AFTER).forEach(id => { const m = ROWS.find(r => r.id === id); if (m && !out.includes(m)) out.push(m); });
+  return out;
+}
 function render() {
-  $("#n-all").textContent = ROWS.length;
-  $("#n-on").textContent = ROWS.filter(r => r.status === "판매중").length;
-  $("#n-rs").textContent = ROWS.filter(r => r.status === "예약").length;
-  $("#n-so").textContent = ROWS.filter(r => r.status === "품절").length;
+  const S = SHOWN();
+  $("#n-all").textContent = S.length;
+  $("#n-on").textContent = S.filter(r => r.status === "판매중").length;
+  $("#n-rs").textContent = S.filter(r => r.status === "예약").length;
+  $("#n-so").textContent = S.filter(r => r.status === "품절").length;
   document.querySelectorAll(".stat").forEach(b => b.classList.toggle("on", b.dataset.f === FILTER));
   const q = $("#q").value.trim();
-  const gi = {}; ROWS.forEach((r, i) => { if (!(r.group in gi)) gi[r.group] = r.group.includes("이벤트") ? -1 : i; });   // 이벤트 묶음은 맨 위   // 나중에 추가한 메뉴도 같은 묶음 안에 보이게 (화면 순서만, 시트 줄 순서는 그대로)
-  const list = ROWS.filter(r => (FILTER === "전체" || r.status === FILTER) && (!q || r.name.includes(q))).map((r, i) => [r, i]).sort((x, y) => gi[x[0].group] - gi[y[0].group] || x[1] - y[1]).map(x => x[0]);
-  let g = "";
-  $("#list").innerHTML = list.length ? list.map(r => (r.group !== g ? (g = r.group, `<div class="ghead">${esc(r.group)}</div>`) : "") + card(r)).join("") : '<div class="empty">해당하는 메뉴가 없어요.</div>';
+  const list = ordered().filter(r => (FILTER === "전체" || r.status === FILTER) && (!q || (NAME_AS[r.id] || r.name).includes(q)));
+  let g = null, sc = null;
+  $("#list").innerHTML = list.length ? list.map(r => { const dg = DGA(r), s = SECT(dg); let h = "";
+    if (dg !== g) { if (s !== sc) { sc = s; if (s) h += `<div class="shead">${s}</div>`; } g = dg; h += `<div class="ghead">${esc(GNAME(dg))}</div>`; }
+    return h + card(r); }).join("") : '<div class="empty">해당하는 메뉴가 없어요.</div>';
   bar(); fillPhotos();
 }
 function bar() {
