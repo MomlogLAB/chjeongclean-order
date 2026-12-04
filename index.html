@@ -957,7 +957,7 @@ function expandRows(rows) {
 function groupOrders(rows) {
   const g = {};
   rows.forEach(x => { (g[x.no] ||= { no:x.no, name:x.name, unit:x.unit, phone:x.phone, memo:x.memo, items:[], total:0, statuses:[] });
-    g[x.no].items.push(`${x.item} ${fmtAmt(x.item, x.qty)}`); g[x.no].total += Number(x.amount||0); g[x.no].statuses.push(x.status); });
+    g[x.no].items.push(`${x.item} ${fmtAmt(x.item, x.qty)}`); (g[x.no].lines ||= []).push({ item: x.item, qty: Number(x.qty) || 0 }); g[x.no].total += Number(x.amount||0); g[x.no].statuses.push(x.status); });
   return Object.values(g).map(o => ({ ...o, status: o.statuses.every(s=>s==="전달") ? "전달" : o.statuses.some(s=>s==="입금"||s==="전달") ? "입금" : "접수" }));
 }
 function packingText() {
@@ -987,7 +987,21 @@ function smsText(kind, o) {
   const its = (o.items || []).join(" "), raw = /육회|육사시미/.test(its), beefGrill = PRODUCTS.filter(p => /^한우/.test(p.group) && /구이용|1등급/.test(p.group)).map(p => p.name.replace(/\s*\(한정수량\)/, "")), grill = (o.items || []).some(i => beefGrill.some(n => String(i).trim().startsWith(n)));
   return `[청정한우 사다드림] ${o.name}님, 지금 ${lockerOf(o.unit)}에 넣었어요.\n\n택배함에서 세대 비밀번호를 누르고 찾아가세요. 신선식품이라 최대한 빨리 꺼내 주세요!`
     + (raw ? `\n\n육회·육사시미는 꺼내시면 바로 냉장 보관해 주세요.` : "")
-    + (grill ? `\n\n한우는 80%만 구워 드시면 육즙이 터지면서 더 맛있게 드실 수 있어요.` : "");
+    + (grill ? `\n\n한우는 80%만 구워 드시면 육즙이 터지면서 더 맛있게 드실 수 있어요.` : "")
+    + (String(o.no).startsWith("NS") ? `\n\n네이버 스마트스토어 주문은 저희가 직접 배송하는 거라 구매확정을 눌러주셔야 배송완료가 뜹니다. 번거로우시더라도 구매확정 부탁드려용💚` : "")
+    + byeLine(o);
+}
+/* 문자 맨 끝 인사: "(메뉴)와 함께 좋은 주말 보내세요!" — 메뉴 2개까지는 전부, 3개부터는 금액이 가장 큰 메뉴 + 외 N가지 */
+function byeLine(o) {
+  const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").trim();
+  const amt = (l) => { const p = PRODUCTS.find(q => q.name === l.item) || PRODUCTS.find(q => clean(q.name) === clean(l.item)); if (!p) return 0; return p.geun ? p.geun * l.qty / 600 : (p.price || 0) * l.qty / unitOf(p).step; };
+  const m = {}; (o.lines || []).forEach(l => { const n = clean(l.item); if (!n || n === "배달비") return; m[n] = (m[n] || 0) + amt(l); });
+  const names = Object.keys(m); if (!names.length) return "";
+  const top = names.slice().sort((x, y) => m[y] - m[x])[0];
+  const what = names.length <= 2 ? names.join(", ") : `${top} 외 ${names.length - 1}가지`;
+  const c = what.charCodeAt(what.length - 1), jo = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? "과" : "와";
+  const [y, mo, d] = $("#a-batch").value.split("-").map(Number), wd = new Date(y, mo - 1, d).getDay();
+  return `\n\n${what}${jo} 함께 ${wd === 5 ? "좋은 주말" : wd === 2 ? "좋은 오후" : "좋은 하루"} 보내세요!`;
 }
 function smsLink(kind, o) { return `sms:${telOf(o.phone)}?&body=${encodeURIComponent(smsText(kind, o))}`; }
 // 주문자 옆 표시: 이 회차보다 앞선 회차에 주문한 적이 있으면 재주문 (전화번호 기준)
