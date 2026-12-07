@@ -425,7 +425,7 @@ USE_IDS.forEach(id => { const i = PRODUCTS.findIndex(p => p.id === id); if (i < 
   PRODUCTS.splice(i + 1, 0, { ...b, id: id + "s", src: id, use: "수육·보쌈용", label: b.name, name: `${m[1]} 수육·보쌈용${m[2] || ""}` }); });
 /* ── 메뉴 정리: 육회 통합 · 한 줄에서 고르기 · 묶음 순서 ──
    group 값은 그대로 둔다 (문자 안내·지난 주문 표시에서 씀). 화면에 보이는 묶음만 dg 로 따로 정한다. */
-const G_YUK = "한우 1+/1++ · 육회·육사시미", G_EV = "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)", G_WITH = "육회랑 같이 많이 담는 구이";
+const G_YUK = "한우 1+/1++ · 육회·육사시미", G_EV = "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)", G_WITH = "디방 구이 인기 TOP 3";
 (() => { const at = (id) => PRODUCTS.findIndex(x => x.id === id), get = (id) => PRODUCTS[at(id)], take = (id) => PRODUCTS.splice(at(id), 1)[0];
   get("b23").off = true; get("b24").off = true;                // 우둔살 육회·육사시미: 메뉴에서는 숨김 (지난 주문 표시용으로 목록에는 남김)
   get("b30").name = "육회"; get("b31").name = "육사시미";      // 부위 통합
@@ -448,7 +448,7 @@ const PB = (p) => p.src ? PRODUCTS.find(x => x.id === p.src) : p;   // 사진·�
 function syncUse() { PRODUCTS.forEach(p => { if (!p.src) return; const b = PB(p); ["geun","per100","price","status","flat"].forEach(k => { p[k] = b[k]; }); p.note = ""; p.photoVer = ""; }); }
 
 const GROUP_NOTE = {
-  "육회랑 같이 많이 담는 구이": "육회 주문하신 분들이 가장 많이 같이 담은 구이예요 (한우 1+/1++).",
+  "디방 구이 인기 TOP 3": "한우 1+/1++",
   "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)": "이 가격은 이번 물량 한정 금액입니다 · 300g부터 주문 · 물량이 소진되면 조기 마감돼요.",
   "한우 1+/1++ · 구이용": "스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.",
   "한우 1+/1++ · 육회·육사시미": "육회는 픽업 당일 손질해요. 받는 즉시 냉장 보관해 주세요.",
