@@ -229,7 +229,7 @@
   <main>
     <!-- 주문 -->
     <section id="v-order">
-      <div class="banner" id="banner"><small id="b-label"></small><b id="b-count"></b><small id="b-left"></small></div>
+      <div class="banner" id="banner"><small id="b-label"></small><b id="b-count"></b><small id="b-left"></small><small id="b-move" class="hidden" style="margin-top:8px;color:#fff;font-weight:900"></small></div>
       <div class="box" id="notice" style="font-size:14px;line-height:1.6"><b>매주 화·금 오후 4:30~5:30</b> 사이에 <b>주문하신 동의 무인택배함</b>에 넣어 드려요. 택배함에서 <b>세대 비밀번호</b>를 누르고 찾아가세요.<br>전달일 <b>오전 11시까지 입금 확인된 주문</b>만 그날 전달, 이후 주문은 다음 전달일로 넘어가요. 배달비는 <b>15만원 미만 주문만 3,000원</b> (15만원 이상 무료).<br><b>고기는 150g(1인분) 단위</b>로 담겨요. 갈비류는 600g, 사골육수는 1병(1.5L) 단위예요.<br>스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.<br><b>개별 진공 포장</b>을 원하시면 요청사항에 적어주세요.</div>
       <div class="box hidden" id="cart-note"></div>
       <button type="button" id="rv-sum" class="hidden"></button>
@@ -567,14 +567,25 @@ function closeOf(b) {   // 회차(YYYY-MM-DD)의 주문·입금 마감 시각
   const t = `${em}월 ${ed}일(${"일월화수목금토"[at.getDay()]}) ${eh < 12 ? "오전" : "오후"} ${eh % 12 || 12}시${ei ? " " + ei + "분" : ""}`;
   return { at, text: t, long: t, early: true };
 }
+/* 전달일 바꾸기: 쉬는 전달일은 "쉬는 날짜": "대신 전달하는 날짜" (대신 날이 없으면 "") */
+const MOVE_DAYS = { "2026-12-25": "2026-12-24" };   // 12/25(금) 성탄절 쉼 → 12/24(목)에 전달
+const isPick = (c) => { const k = ds(c); return Object.values(MOVE_DAYS).includes(k) || (CONFIG.pickupDays.includes(c.getDay()) && !(k in MOVE_DAYS)); };
+function moveNote() {   // 2주 안에 바뀌는 전달일이 있으면 배너 아래에 알려 줌
+  const now = kst(), out = [];
+  Object.keys(MOVE_DAYS).forEach(k => { const [y,m,d] = k.split("-").map(Number), off = new Date(y, m-1, d), diff = (off - now) / 86400000; if (diff < -1 || diff > 14) return;
+    const t = MOVE_DAYS[k], W = "일월화수목금토";
+    if (t) { const [ty,tm,td] = t.split("-").map(Number), to = new Date(ty, tm-1, td); out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요. 그 주는 ${tm}/${td}(${W[to.getDay()]})에 전달해요.`); }
+    else out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요.`); });
+  return out.join(" ");
+}
 function batch() {   // 회차 = 픽업일. 픽업 요일(월·금) 11시 마감, 지나면 다음 픽업 요일로
   const now = kst(); const c = new Date(now); c.setHours(11,0,0,0);
   if (now >= c) c.setDate(c.getDate()+1);
   let first = null;
   if (CONFIG.firstPickup) { const [y,m,d] = CONFIG.firstPickup.split("-").map(Number); first = new Date(c); first.setFullYear(y, m-1, d); first.setHours(11,0,0,0); }
   if (first && c <= first) c.setTime(first.getTime());   // 첫 회차(11/10 화)는 예외로 유지
-  else while (!CONFIG.pickupDays.includes(c.getDay())) c.setDate(c.getDate()+1);
-  if (now >= closeOf(ds(c)).at) do c.setDate(c.getDate()+1); while (!CONFIG.pickupDays.includes(c.getDay()));   // 마감을 앞당긴 회차가 이미 닫혔으면 다음 회차로
+  else while (!isPick(c)) c.setDate(c.getDate()+1);
+  if (now >= closeOf(ds(c)).at) do c.setDate(c.getDate()+1); while (!isPick(c));   // 마감을 앞당긴 회차가 이미 닫혔으면 다음 회차로
   const days = Math.round((new Date(c).setHours(0,0,0,0) - new Date(now).setHours(0,0,0,0)) / 86400000);
   const label = days === 0 ? "오늘" : days === 1 ? "내일" : `${"일월화수목금토"[c.getDay()]}요일`;
   const k = closeOf(ds(c));
@@ -667,6 +678,7 @@ function render() {
   $("#b-count").textContent = countdown(B.close);
   const totalQty = Object.values(qty).reduce((a,b)=>a+b,0);
   $("#b-left").textContent = "매주 화·금 오후 4:30~5:30 · 무인택배함";
+  { const mv = moveNote(), el = $("#b-move"); el.textContent = mv; el.classList.toggle("hidden", !mv); }
   let lastG = "", lastS = "";
   const gCount = {}, gSel = {}; PRODUCTS.forEach(p => { if (p.off) return; const g = DG(p); if (!VAR_OF[p.id]) gCount[g] = (gCount[g] || 0) + 1; if (qty[p.id]) gSel[g] = (gSel[g] || 0) + 1; });
   $("#items").innerHTML = PRODUCTS.map(p0 => { if (p0.off || VAR_OF[p0.id]) return "";
