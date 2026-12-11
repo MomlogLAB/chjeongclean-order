@@ -298,7 +298,7 @@
           <textarea id="r-text" rows="5" maxlength="1000" placeholder="고기는 어땠나요? (1,000자까지)"></textarea>
           <div class="note" style="text-align:right;margin-top:4px"><span id="r-cnt">0</span> / 1,000자</div>
           <label style="display:block;margin-top:8px"><span>사진 (선택 · 5장까지 · <b id="r-pn">0</b>/5)</span><input type="file" id="r-photo" accept="image/*" multiple></label>
-          <div class="note" style="margin-top:6px">사진을 함께 올려주셔야 떡갈비를 드려요.</div>
+          <div class="note" id="r-gift" style="margin-top:6px">사진을 함께 올려주셔야 떡갈비를 드려요.</div>
           <div id="r-prev" class="hidden"></div>
           <div style="margin-top:12px"><button class="btn" id="r-send" disabled>후기 남기기</button></div>
           <div style="margin-top:8px"><button class="btn ghost" id="r-cancel" type="button">닫기</button></div>
@@ -881,6 +881,7 @@ function drawOrders() {
 $("#q-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-rv]"); if (!b) return;
   const o = Q.orders.find(x => x.no === b.dataset.rv); if (!o) return;
+  $("#r-gift").textContent = !REVIEW_EVENT ? "" : (o.day && o.day <= RV_TEXT_OK) ? "이 주문은 글만 남겨주셔도 떡갈비를 드려요. (12/11까지 받으신 주문 · 세대당 1번)" : "사진을 함께 올려주셔야 떡갈비를 드려요.";
   cur = { no: o.no, name: Q.name, unit: o.unit || "", rid: "", up: 0 }; stars = 5; drawStars(); $("#r-text").value = ""; rvClearPhoto(); rvReady();
   $("#r-for").textContent = `${o.day ? dayLabel(o.day) + " 받으신 주문 · " : ""}${o.items.filter(i => !i.startsWith("배달비")).join(", ")}`;
   $("#q-thanks").classList.add("hidden"); $("#q-review").classList.remove("hidden"); $("#q-review").scrollIntoView({ behavior:"smooth", block:"start" });
@@ -1078,6 +1079,7 @@ function smsText(kind, o) {
         : `\n\n드셔보시고 사진이랑 후기 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚\n후기 쓰기 👉 ${location.origin}${location.pathname} (내 주문 확인)`)
     + byeLine(o);
 }
+const RV_TEXT_OK = "2026-12-11";   // 이 날짜까지 받은 주문은 사진 없이 글만 써도 떡갈비 증정 (세대당 1번)
 const REVIEW_EVENT = true;   // 리뷰 이벤트(사진 후기 → 떡갈비) 진행 중일 때만 true. 끝나면 false 로
 /* 문자 맨 끝 인사: "(메뉴)와 함께 좋은 주말 보내세요!" — 메뉴 2개까지는 전부, 3개부터는 금액이 가장 큰 메뉴 + 외 N가지 */
 function byeLine(o) {
