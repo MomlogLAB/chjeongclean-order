@@ -327,6 +327,15 @@
         <div id="a-stats" class="acard hidden"></div>
         <div id="a-rv" class="acard hidden"></div>
         <div id="a-visit" class="acard hidden"></div>
+        <div class="acard">
+          <h3 style="margin:0 0 4px">관리자 비밀번호 바꾸기</h3>
+          <p class="note" style="margin:0 0 8px">숫자 4~8자리. 바꾸면 메뉴 관리 페이지 비밀번호도 같이 바뀌어요.</p>
+          <label><span>새 비밀번호</span><input id="a-np1" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+          <label><span>새 비밀번호 한 번 더</span><input id="a-np2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+          <button class="btn ghost" id="a-npbtn" type="button">비밀번호 바꾸기</button>
+          <p class="note" id="a-npmsg" style="font-weight:700"></p>
+        </div>
+        <div style="margin-top:16px"><button class="btn ghost" id="a-out" type="button">관리자 나가기</button></div>
       </div>
     </section>
   </main>
@@ -948,11 +957,42 @@ const normBatch = (v) => { const m = String(v||"").match(/(\d{4})\D+(\d{1,2})\D+
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const todayStr = () => ds(kst());
 $("#a-batch").value = B.batch;
+/* 관리자 로그인 유지: 들어온 뒤 3시간 동안은 새로고침해도 그대로, 3시간이 지나면 나가짐 (메뉴 관리 페이지와 같이 씀) */
+const ADM_KEY = "cj_adm", ADM_MS = 3 * 3600e3;
+const admGet = () => { try { const a = JSON.parse(localStorage.getItem(ADM_KEY) || "null"); if (a && a.p && a.until > Date.now()) return a; localStorage.removeItem(ADM_KEY); } catch (e) {} return null; };
+const admSet = (p, until) => { try { localStorage.setItem(ADM_KEY, JSON.stringify({ p, until: until || Date.now() + ADM_MS })); } catch (e) {} };
+function admShow() { $("#a-login").classList.add("hidden"); $("#a-panel").classList.remove("hidden"); try { localStorage.setItem("cj_me", "1"); } catch (e) {} loadVisits(); loadRvAdmin(); }
+function admOut(msg) { PIN = ""; try { localStorage.removeItem(ADM_KEY); } catch (e) {} $("#a-pin").value = ""; $("#a-panel").classList.add("hidden"); $("#a-login").classList.remove("hidden"); if (msg) { $("#a-err").textContent = msg; $("#a-err").classList.remove("hidden"); } }
+let admBusy = false;
+async function admResume() {   // 관리자 탭을 열 때: 3시간 안이면 비밀번호 없이 다시 들어감
+  if (admBusy || !$("#a-panel").classList.contains("hidden")) return; const a = admGet(); if (!a) return;
+  admBusy = true; PIN = a.p; const ok = await loadAdmin(); admBusy = false;
+  if (ok) admShow(); else { PIN = ""; }
+}
 $("#a-enter").addEventListener("click", async () => {
   PIN = $("#a-pin").value.trim(); $("#a-err").classList.add("hidden");
   const ok = await loadAdmin();
-  if (ok) { $("#a-login").classList.add("hidden"); $("#a-panel").classList.remove("hidden"); try { localStorage.setItem("cj_me", "1"); } catch (e) {} loadVisits(); loadRvAdmin(); }
+  if (ok) { admSet(PIN); admShow(); }
   else { $("#a-err").textContent = "비밀번호가 다르거나 불러오지 못했어요."; $("#a-err").classList.remove("hidden"); }
+});
+$("#a-out").addEventListener("click", () => admOut(""));
+setInterval(() => { if (PIN && !$("#a-panel").classList.contains("hidden") && !admGet()) admOut("3시간이 지나서 나갔어요. 비밀번호를 다시 넣어 주세요."); }, 60000);
+document.querySelector('nav button[data-v="admin"]').addEventListener("click", admResume);
+$("#a-npbtn").addEventListener("click", async () => {
+  const n1 = $("#a-np1").value.trim(), n2 = $("#a-np2").value.trim(), m = $("#a-npmsg"); m.style.color = "var(--r)";
+  if (!/^\d{4,8}$/.test(n1)) { m.textContent = "숫자 4~8자리로 넣어 주세요."; return; }
+  if (n1 !== n2) { m.textContent = "두 칸이 서로 달라요."; return; }
+  if (n1 === PIN) { m.textContent = "지금 비밀번호와 같아요."; return; }
+  $("#a-npbtn").disabled = true; m.textContent = "";
+  try {
+    const r = await post(CONFIG.hook.adminList, { pin: PIN, action: "setpin", newpin: n1 }); let ok = false; try { ok = !!(await r.json()).ok; } catch (e) {}
+    if (!ok) { m.textContent = "바꾸지 못했어요. 나갔다가 다시 들어와서 해 보세요."; return; }
+    const chk = await post(CONFIG.hook.adminList, { pin: n1, action: "ping" }); let ok2 = false; try { ok2 = !!(await chk.json()).ok; } catch (e) {}
+    if (!ok2) { m.textContent = "바뀌었는지 확인하지 못했어요. 나갔다가 새 비밀번호로 들어와 보세요."; return; }
+    const a = admGet(); PIN = n1; admSet(n1, a ? a.until : 0); $("#a-np1").value = ""; $("#a-np2").value = "";
+    m.style.color = "var(--g)"; m.textContent = "비밀번호를 바꿨어요. 다음부터 새 비밀번호로 들어오세요.";
+  } catch (e) { m.textContent = "연결이 안 됐어요. 잠시 후 다시 눌러 주세요."; }
+  finally { $("#a-npbtn").disabled = false; }
 });
 $("#a-load").addEventListener("click", loadAdmin);
 async function loadAdmin() {
