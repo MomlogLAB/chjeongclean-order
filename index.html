@@ -1074,8 +1074,11 @@ function smsText(kind, o) {
     + (raw ? `\n\n육회·육사시미는 꺼내시면 바로 냉장 보관해 주세요.` : "")
     + (grill ? `\n\n한우는 80%만 구워 드시면 육즙이 터지면서 더 맛있게 드실 수 있어요.` : "")
     + (String(o.no).startsWith("NS") ? `\n\n네이버 스마트스토어 주문은 저희가 직접 배송하는 거라 구매확정을 눌러주셔야 배송완료가 뜹니다. 번거로우시더라도 구매확정 부탁드려용💚` : "")
+    + (!REVIEW_EVENT ? "" : String(o.no).startsWith("NS") ? `\n구매확정 후에 사진 리뷰까지 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚`
+        : `\n\n드셔보시고 사진이랑 후기 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚\n후기 쓰기 👉 ${location.origin}${location.pathname} (내 주문 확인)`)
     + byeLine(o);
 }
+const REVIEW_EVENT = true;   // 리뷰 이벤트(사진 후기 → 떡갈비) 진행 중일 때만 true. 끝나면 false 로
 /* 문자 맨 끝 인사: "(메뉴)와 함께 좋은 주말 보내세요!" — 메뉴 2개까지는 전부, 3개부터는 금액이 가장 큰 메뉴 + 외 N가지 */
 function byeLine(o) {
   const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").trim();
