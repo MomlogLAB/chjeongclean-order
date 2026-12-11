@@ -570,9 +570,10 @@ function closeOf(b) {   // 회차(YYYY-MM-DD)의 주문·입금 마감 시각
 /* 전달일 바꾸기: 쉬는 전달일은 "쉬는 날짜": "대신 전달하는 날짜" (대신 날이 없으면 "") */
 const MOVE_DAYS = { "2026-12-25": "2026-12-24" };   // 12/25(금) 성탄절 쉼 → 12/24(목)에 전달
 const isPick = (c) => { const k = ds(c); return Object.values(MOVE_DAYS).includes(k) || (CONFIG.pickupDays.includes(c.getDay()) && !(k in MOVE_DAYS)); };
-function moveNote() {   // 2주 안에 바뀌는 전달일이 있으면 배너 아래에 알려 줌
+function moveNote() {   // 바뀌는 전달일은 그 전 주 월요일부터 배너 아래에 알려 줌
   const now = kst(), out = [];
-  Object.keys(MOVE_DAYS).forEach(k => { const [y,m,d] = k.split("-").map(Number), off = new Date(y, m-1, d), diff = (off - now) / 86400000; if (diff < -1 || diff > 14) return;
+  Object.keys(MOVE_DAYS).forEach(k => { const [y,m,d] = k.split("-").map(Number), off = new Date(y, m-1, d), from = new Date(y, m-1, d - 7); from.setDate(from.getDate() - ((from.getDay() + 6) % 7));   // 쉬는 날 전 주 월요일부터 알림
+    if (now < from || now - off > 86400000) return;
     const t = MOVE_DAYS[k], W = "일월화수목금토";
     if (t) { const [ty,tm,td] = t.split("-").map(Number), to = new Date(ty, tm-1, td); out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요. 그 주는 ${tm}/${td}(${W[to.getDay()]})에 전달해요.`); }
     else out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요.`); });
