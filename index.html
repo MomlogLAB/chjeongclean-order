@@ -557,9 +557,11 @@ function kst() { const n = new Date(); return new Date(n.getTime() + (9*60 + n.g
 function ds(d) { const z = (n) => String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
 /* 마감 앞당김: 가게 쉬는 날(매달 셋째 주 화요일) 회차는 전날(월) 오후 6시 마감. 그 밖에 따로 앞당길 회차는 EARLY_CLOSE 에 "회차 날짜": "마감 날짜 시:분" */
 const EARLY_CLOSE = {};
+const REST_TUE = { "2026-12": 22 };   // 쉬는 화요일이 셋째 주가 아닌 달만 적음: "연-월": 날짜 (2026년 12월은 15일이 아니라 22일)
 function closeOf(b) {   // 회차(YYYY-MM-DD)의 주문·입금 마감 시각
   const [y,m,d] = b.split("-").map(Number); let e = EARLY_CLOSE[b];
-  if (!e && d >= 15 && d <= 21 && new Date(y, m-1, d).getDay() === 2) { const pv = new Date(y, m-1, d-1); e = `${ds(pv)} 18:00`; }   // 셋째 주 화요일
+  const rt = REST_TUE[b.slice(0, 7)], rest = rt ? d === rt : (d >= 15 && d <= 21 && new Date(y, m-1, d).getDay() === 2);
+  if (!e && rest) { const pv = new Date(y, m-1, d-1); e = `${ds(pv)} 18:00`; }   // 셋째 주 화요일
   if (!e) return { at: new Date(y, m-1, d, 11, 0, 0, 0), text: "오전 11:00", long: "전달일 오전 11시", early: false };
   const [ey,em,ed,eh,ei] = e.split(/[- :]/).map(Number), at = new Date(ey, em-1, ed, eh, ei, 0, 0);
   const t = `${em}월 ${ed}일(${"일월화수목금토"[at.getDay()]}) ${eh < 12 ? "오전" : "오후"} ${eh % 12 || 12}시${ei ? " " + ei + "분" : ""}`;
