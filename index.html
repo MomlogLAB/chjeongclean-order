@@ -71,6 +71,8 @@
   .review { padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
   .review b { color:var(--y); text-shadow:0 0 1px #999; }
   .hidden { display:none; }
+  header { position:relative; } #reload { position:absolute; top:18px; right:16px; padding:7px 10px; border:1px solid var(--line); border-radius:16px; background:#fff; font-family:inherit; font-size:12px; font-weight:700; color:var(--grey); cursor:pointer; }
+  #cart-note { font-size:13px; font-weight:700; } #cart-note.hidden { display:none; }
   .gbtn { display:flex; width:100%; text-align:left; justify-content:space-between; align-items:flex-start; gap:10px; border:0; border-left:4px solid var(--g); font-family:inherit; cursor:pointer; }
   .gbtn .gt { flex:1; } .gbtn .gc { flex:none; font-size:12px; font-weight:700; color:var(--g); white-space:nowrap; padding-top:2px; } .gbtn .gc b { color:var(--r); }
   .gbtn:not(.on) { margin:8px 0 0; }
@@ -214,6 +216,7 @@
 <body>
 <div class="wrap">
   <header>
+    <button type="button" id="reload">↻ 새로고침</button>
     <div class="brand">청정한우</div>
     <h1>사다드림 <span class="for">for 디방</span></h1>
     <p>부천 전통시장 30년 · 화·금 무인택배함 전달 (당일 오전 11시 마감)</p>
@@ -228,6 +231,7 @@
     <section id="v-order">
       <div class="banner" id="banner"><small id="b-label"></small><b id="b-count"></b><small id="b-left"></small></div>
       <div class="box" id="notice" style="font-size:14px;line-height:1.6"><b>매주 화·금 오후 4:30~5:30</b> 사이에 <b>주문하신 동의 무인택배함</b>에 넣어 드려요. 택배함에서 <b>세대 비밀번호</b>를 누르고 찾아가세요.<br>전달일 <b>오전 11시까지 입금 확인된 주문</b>만 그날 전달, 이후 주문은 다음 전달일로 넘어가요. 배달비는 <b>15만원 미만 주문만 3,000원</b> (15만원 이상 무료).<br><b>고기는 150g(1인분) 단위</b>로 담겨요. 갈비류는 600g, 사골육수는 1병(1.5L) 단위예요.<br>스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.<br><b>개별 진공 포장</b>을 원하시면 요청사항에 적어주세요.</div>
+      <div class="box hidden" id="cart-note"></div>
       <button type="button" id="rv-sum" class="hidden"></button>
       <h2>메뉴</h2>
       <div id="items"></div>
@@ -622,6 +626,26 @@ function countdown(c) { const ms = c - kst(); if (ms <= 0) return "마감"; cons
 
 /* 상태 */
 let qty = {}; let sending = false; let LAST = null;
+/* 장바구니 유지: 담은 메뉴·입력한 내용을 이 폰에만 잠깐 저장 (주문 완료하면 지움, 24시간 지나면 버림) */
+const CART_KEY = "cj_cart";
+function saveCart() {
+  try {
+    const q = {}; Object.keys(qty).forEach(k => { if (qty[k] > 0) q[k] = qty[k]; });
+    const f = { name: $("#f-name").value, phone: $("#f-phone").value, unit: $("#f-unit").value, memo: $("#f-memo").value, notify: $("#f-notify").checked };
+    if (!Object.keys(q).length && !f.name && !f.phone && !f.unit && !f.memo && !f.notify) { localStorage.removeItem(CART_KEY); return; }
+    localStorage.setItem(CART_KEY, JSON.stringify({ t: Date.now(), qty: q, sel, way, f }));
+  } catch (e) {}
+}
+(function restoreCart() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CART_KEY) || "null");
+    if (!c || Date.now() - c.t > 24 * 3600e3) { localStorage.removeItem(CART_KEY); return; }
+    Object.keys(c.qty || {}).forEach(id => { const p = PRODUCTS.find(x => x.id === id), n = Math.floor(Number(c.qty[id])); if (p && !p.off && n > 0) qty[id] = n; });
+    Object.keys(c.sel || {}).forEach(b => { if (VAR[b] && VAR[b].some(v => v[0] === c.sel[b])) sel[b] = c.sel[b]; });
+    if (c.way === "ship" || c.way === "apt") way = c.way;
+    const f = c.f || {}; $("#f-name").value = f.name || ""; $("#f-phone").value = f.phone || ""; $("#f-unit").value = f.unit || ""; $("#f-memo").value = f.memo || ""; $("#f-notify").checked = !!f.notify;
+  } catch (e) {}
+})();
 let B = batch();
 // 수량 상한은 서버(시트)와 동기화되지 않는 로컬 표시용. 실제 통제는 사장님이 시트 보고 판단.
 const left = () => Math.max(0, CONFIG.cap - Object.values(qty).reduce((a,b)=>a+b,0));
@@ -664,6 +688,7 @@ function render() {
   const valid = items.length && name && /^01\d{8,9}$/.test(phone) && unit && !sending;
   $("#submit").disabled = !valid;
   $("#submit").textContent = sending ? "전송 중…" : `${B.label} 회차로 주문하기`;
+  if (!sending && $("#v-done").classList.contains("hidden")) saveCart();
 }
 document.addEventListener("click", async (e) => {
   const cp = e.target.closest(".cp-acct");
@@ -681,10 +706,13 @@ document.addEventListener("click", async (e) => {
   qty[id] = Math.max(0, nx); render();
 });
 ["#f-name","#f-phone","#f-unit"].forEach(s => $(s).addEventListener("input", render));
+$("#f-memo").addEventListener("input", saveCart); $("#f-notify").addEventListener("change", saveCart);
 $("#way").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.w === way) return; way = b.dataset.w; $("#f-unit").value = ""; drawWay(); render(); });
 setInterval(render, 30000);
 /* 메뉴판 반영: 처음 열 때 + 화면으로 돌아올 때(1분 이상 지났으면) */
-const syncCatalog = () => { loadCatalog(ok => { if (!ok) return; PRODUCTS.forEach(p => { if (p.status === "품절") delete qty[p.id]; }); render(); loadPhotos(); showEvent(); });
+const syncCatalog = () => { loadCatalog(ok => { if (!ok) return; const gone = []; PRODUCTS.forEach(p => { if (p.status === "품절") { if (qty[p.id]) gone.push(p.name); delete qty[p.id]; } });
+    if (gone.length) { const t = gone.join(", "), c = t.charCodeAt(t.length - 1), jo = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? "은" : "는"; $("#cart-note").textContent = `${t}${jo} 품절되어 담은 메뉴에서 뺐어요.`; $("#cart-note").classList.remove("hidden"); }
+    render(); loadPhotos(); showEvent(); });
   gviz("&sheet=Settings", rows => { const r = rows && rows.find(x => String(x[0]).trim() === "notice"); if (r) applyNotice(r[1]); const sh = rows && rows.find(x => String(x[0]).trim() === "ship"); applyShip(sh ? sh[1] : ""); }); };
 /* ── 박리다매 이벤트 팝업: 이벤트 고기(b39·b40)가 하나라도 판매 중일 때만, 하루에 한 번 ── */
 const EVENT_IDS = ["b39", "b40"];
@@ -746,6 +774,7 @@ $("#submit").addEventListener("click", async () => {
     await post(CONFIG.hook.order, o);
     $("#d-no").textContent = o.no; $("#d-sum").textContent = `${o.batch} 회차 · ${won(o.total)}`;
     $("#d-bankname").textContent = CONFIG.bankName; $("#d-acct").textContent = CONFIG.bankAccount; $("#d-holder").textContent = "예금주 " + CONFIG.bankHolder; $("#d-name").textContent = o.name;
+    try { localStorage.removeItem(CART_KEY); } catch (x) {}
     LAST = o; $("#d-paid").disabled = false; $("#d-paid-ok").classList.add("hidden"); $("#d-pickup").textContent = "'내 주문 확인'에서 이름과 전화번호로 주문 상태를 볼 수 있어요.";
     $("#v-order").classList.add("hidden"); $("#v-done").classList.remove("hidden"); showPickup(); window.scrollTo(0, 0);
   } catch (e) {
@@ -1195,6 +1224,43 @@ $("#a-copy").addEventListener("click", async () => {
 });
 
 render();
+
+/* ── 새로고침 버튼 + 자동 최신화 ── */
+const TAB_KEY = "cj_tab";
+function hardReload() {
+  try { sessionStorage.setItem(TAB_KEY, (document.querySelector("nav button.on") || {}).dataset?.v || "order"); } catch (e) {}
+  if (!/^https?:/.test(location.protocol)) { location.reload(); return; }
+  location.replace(location.pathname + "?v=" + Date.now() + location.hash);   // 주소를 살짝 바꿔 예전 화면이 아니라 최신 화면을 받음
+}
+$("#reload").addEventListener("click", () => {
+  const writing = !$("#q-review").classList.contains("hidden") && ($("#r-text").value.trim() || rvPhotos.length);
+  if (writing && !confirm("쓰고 있는 후기가 지워져요. 새로고침할까요?")) return;
+  hardReload();
+});
+try { const t = sessionStorage.getItem(TAB_KEY); sessionStorage.removeItem(TAB_KEY); if (t && t !== "order") { const b = document.querySelector(`nav button[data-v="${t}"]`); if (b) b.click(); } } catch (e) {}
+/* 새 버전이 올라왔는지 확인 → 주문 화면·주문 확인 목록처럼 잃을 게 없는 화면일 때만 알아서 다시 불러옴 */
+let UPD_BASE = null, UPD_AT = 0;
+const hashOf = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; };
+const safeToReload = () => !sending && $("#v-done").classList.contains("hidden") && $("#q-review").classList.contains("hidden") && $("#a-panel").classList.contains("hidden") && $("#rv-ov").classList.contains("hidden") && !document.querySelector(".zoom");
+async function checkUpdate() {
+  if (!/^https?:/.test(location.protocol) || Date.now() - UPD_AT < 60000) return;
+  UPD_AT = Date.now();
+  try {
+    const r = await fetch(location.pathname + "?c=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const h = hashOf(await r.text()), lm = Date.parse(r.headers.get("last-modified") || ""), mine = Date.parse(document.lastModified);
+    const first = UPD_BASE === null; if (first) UPD_BASE = h;
+    const newer = first ? (lm && mine && lm - mine > 1000) : h !== UPD_BASE;   // 처음: 내가 받은 화면보다 서버 것이 새것인지 / 이후: 열어 둔 사이에 바뀌었는지
+    if (!newer) return;
+    let done = ""; try { done = sessionStorage.getItem("cj_upd") || ""; } catch (e) {}
+    if (done === h) return;   // 같은 버전으로 이미 한 번 다시 불러왔으면 또 하지 않음
+    if (!safeToReload()) { UPD_AT = 0; return; }
+    try { sessionStorage.setItem("cj_upd", h); } catch (e) {}
+    saveCart(); hardReload();
+  } catch (e) {}
+}
+setTimeout(checkUpdate, 3000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+setInterval(() => { if (!document.hidden) checkUpdate(); }, 10 * 60000);
 </script>
 </body>
 </html>
