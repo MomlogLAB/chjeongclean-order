@@ -327,6 +327,7 @@
         <div id="a-stats" class="acard hidden"></div>
         <div id="a-rv" class="acard hidden"></div>
         <div id="a-visit" class="acard hidden"></div>
+        <div id="a-src" class="acard hidden"></div>
         <div class="acard">
           <h3 style="margin:0 0 4px">관리자 비밀번호 바꾸기</h3>
           <p class="note" style="margin:0 0 8px">숫자 4~8자리. 바꾸면 메뉴 관리 페이지 비밀번호도 같이 바뀌어요.</p>
@@ -761,12 +762,19 @@ function showEvent() {
 }
 /* ── 방문 수 세기: 같은 기기는 하루 1번만, 주문 DB 시트의 '방문기록' 탭에 한 줄 추가 (날짜·시각·처음/재방문만, 개인정보 없음).
       관리자 탭에 로그인한 기기는 세지 않음. 실패해도 주문 화면에는 영향 없음 ── */
+/* 방문 경로: 링크 끝에 ?s=talk 처럼 붙여서 올리면 어디서 들어왔는지 남김. 표시가 없으면 직접 방문. 주문은 최근 7일 안에 타고 온 경로로 기록 */
+const SRC_NAMES = { talk:"톡방 공지", sms:"문자", card:"소개 카드", mom:"맘톡방", store:"스마트스토어", "":"직접·표시 없음" };
+const SRC = (() => { let v = ""; try { v = (new URLSearchParams(location.search).get("s") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 12);
+  if (v) localStorage.setItem("cj_src", JSON.stringify({ s: v, t: Date.now() })); } catch (e) {} return v; })();
+const srcForOrder = () => { try { const a = JSON.parse(localStorage.getItem("cj_src") || "null"); return a && a.s && Date.now() - a.t < 7 * 86400e3 ? a.s : ""; } catch (e) { return ""; } };
+const SRC_TAG = (v) => v ? `[경로 ${v}]` : "";
+const srcOfMemo = (m) => (String(m || "").match(/\[경로 ([a-z0-9_-]+)\]/) || [])[1] || "";
 function countVisit() {
   try {
     if (!/^https?:/.test(location.protocol) || localStorage.getItem("cj_me")) return;
     const day = ds(kst()); if (localStorage.getItem("cj_cnt_day") === day) return;
     const kind = localStorage.getItem("cj_cnt_ever") ? "back" : "new"; localStorage.setItem("cj_cnt_day", day); localStorage.setItem("cj_cnt_ever", "1");
-    post(CONFIG.hook.adminList, { action:"visit", kind }).catch(() => { try { localStorage.removeItem("cj_cnt_day"); } catch (x) {} });   // 주문 전송과 같은 방식. 실패하면 다음 접속 때 다시 보냄
+    post(CONFIG.hook.adminList, { action:"visit", kind, src: SRC }).catch(() => { try { localStorage.removeItem("cj_cnt_day"); } catch (x) {} });   // 주문 전송과 같은 방식. 실패하면 다음 접속 때 다시 보냄
   } catch (e) {}
 }
 countVisit();
@@ -784,7 +792,7 @@ $("#submit").addEventListener("click", async () => {
   if (items.length) items.push({ id:"fee", name:"배달비", price:F.amount, qty:1, grams:0, amount:F.amount, line:`배달비 ${F.short}` });
   const o = {
     no: "CH" + Date.now().toString().slice(-6), batch: B.batch,
-    name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: (isShip() ? "[택배] " : "") + $("#f-unit").value.trim(), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "")).trim(),
+    name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: (isShip() ? "[택배] " : "") + $("#f-unit").value.trim(), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "") + (srcForOrder() ? " " + SRC_TAG(srcForOrder()) : "")).trim(),
     items, total: items.reduce((s,i)=>s+i.amount,0), status:"접수", at: kst().toISOString(),
   };
   // 시트 1주문 1줄용: 품목 글자 / 포장 계산용 코드(품목코드:그램) / 고기 총 그램
@@ -881,7 +889,7 @@ function drawOrders() {
 $("#q-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-rv]"); if (!b) return;
   const o = Q.orders.find(x => x.no === b.dataset.rv); if (!o) return;
-  $("#r-gift").textContent = !REVIEW_EVENT ? "" : (o.day && o.day <= RV_TEXT_OK) ? "이 주문은 글만 남겨주셔도 떡갈비를 드려요. (12/11까지 받으신 주문 · 세대당 1번)" : "사진을 함께 올려주셔야 떡갈비를 드려요.";
+  $("#r-gift").textContent = !reviewOn() ? "" : (o.day && o.day <= RV_TEXT_OK) ? "이 주문은 글만 남겨주셔도 떡갈비를 드려요. (12/11까지 받으신 주문 · 세대당 1번)" : "사진을 함께 올려주셔야 떡갈비를 드려요.";
   cur = { no: o.no, name: Q.name, unit: o.unit || "", rid: "", up: 0 }; stars = 5; drawStars(); $("#r-text").value = ""; rvClearPhoto(); rvReady();
   $("#r-for").textContent = `${o.day ? dayLabel(o.day) + " 받으신 주문 · " : ""}${o.items.filter(i => !i.startsWith("배달비")).join(", ")}`;
   $("#q-thanks").classList.add("hidden"); $("#q-review").classList.remove("hidden"); $("#q-review").scrollIntoView({ behavior:"smooth", block:"start" });
@@ -968,7 +976,7 @@ $("#rv-pub").addEventListener("click", (e) => {
 /* ===== 관리자 ===== */
 let PIN = "", A = [], ALL = [];
 const AGREE = "[안내문자 동의]";                                   // 주문서에서 동의하면 요청사항 끝에 붙음
-const memoOf = (m) => String(m || "").replace(AGREE, "").trim();   // 화면·포장 리스트에는 꼬리표 빼고 보여주기
+const memoOf = (m) => String(m || "").replace(AGREE, "").replace(/\s*\[경로 [^\]]*\]/g, "").trim();   // 화면·포장 리스트에는 꼬리표 빼고 보여주기
 const normBatch = (v) => { const m = String(v||"").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}` : ""; };
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { return []; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const todayStr = () => ds(kst());
@@ -977,7 +985,7 @@ $("#a-batch").value = B.batch;
 const ADM_KEY = "cj_adm", ADM_MS = 3 * 3600e3;
 const admGet = () => { try { const a = JSON.parse(localStorage.getItem(ADM_KEY) || "null"); if (a && a.p && a.until > Date.now()) return a; localStorage.removeItem(ADM_KEY); } catch (e) {} return null; };
 const admSet = (p, until) => { try { localStorage.setItem(ADM_KEY, JSON.stringify({ p, until: until || Date.now() + ADM_MS })); } catch (e) {} };
-function admShow() { $("#a-login").classList.add("hidden"); $("#a-panel").classList.remove("hidden"); try { localStorage.setItem("cj_me", "1"); } catch (e) {} loadVisits(); loadRvAdmin(); }
+function admShow() { $("#a-login").classList.add("hidden"); $("#a-panel").classList.remove("hidden"); try { localStorage.setItem("cj_me", "1"); } catch (e) {} loadVisits(); loadRvAdmin(); loadSrc(); }
 function admOut(msg) { PIN = ""; try { localStorage.removeItem(ADM_KEY); } catch (e) {} $("#a-pin").value = ""; $("#a-panel").classList.add("hidden"); $("#a-login").classList.remove("hidden"); if (msg) { $("#a-err").textContent = msg; $("#a-err").classList.remove("hidden"); } }
 let admBusy = false;
 async function admResume() {   // 관리자 탭을 열 때: 3시간 안이면 비밀번호 없이 다시 들어감
@@ -1075,12 +1083,13 @@ function smsText(kind, o) {
     + (raw ? `\n\n육회·육사시미는 꺼내시면 바로 냉장 보관해 주세요.` : "")
     + (grill ? `\n\n한우는 80%만 구워 드시면 육즙이 터지면서 더 맛있게 드실 수 있어요.` : "")
     + (String(o.no).startsWith("NS") ? `\n\n네이버 스마트스토어 주문은 저희가 직접 배송하는 거라 구매확정을 눌러주셔야 배송완료가 뜹니다. 번거로우시더라도 구매확정 부탁드려용💚` : "")
-    + (!REVIEW_EVENT ? "" : String(o.no).startsWith("NS") ? `\n구매확정 후에 사진 리뷰까지 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚`
+    + (!reviewOn() ? "" : String(o.no).startsWith("NS") ? `\n구매확정 후에 사진 리뷰까지 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚`
         : `\n\n드셔보시고 사진이랑 후기 남겨주시면 다음 주문 때 수제 한우 떡갈비 한 장 넣어드려요💚\n후기 쓰기 👉 ${location.origin}${location.pathname} (내 주문 확인)`)
     + byeLine(o);
 }
 const RV_TEXT_OK = "2026-12-11";   // 이 날짜까지 받은 주문은 사진 없이 글만 써도 떡갈비 증정 (세대당 1번)
-const REVIEW_EVENT = true;   // 리뷰 이벤트(사진 후기 → 떡갈비) 진행 중일 때만 true. 끝나면 false 로
+const RV_END = "2026-12-24";   // 리뷰 이벤트(후기 → 떡갈비) 마지막 날. 이 날이 지나면 문자·후기 화면의 이벤트 안내가 알아서 빠짐
+const reviewOn = () => ds(kst()) <= RV_END;
 /* 문자 맨 끝 인사: "(메뉴)와 함께 좋은 주말 보내세요!" — 메뉴 2개까지는 전부, 3개부터는 금액이 가장 큰 메뉴 + 외 N가지 */
 function byeLine(o) {
   const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").trim();
@@ -1275,7 +1284,23 @@ async function loadVisits() {
     + (rows.length ? `<table><tr><th>날짜</th><th>방문자</th><th>처음</th><th>재방문</th></tr>` + rows.map(r => `<tr class="${r.d === today ? "cur" : ""}"><td>${dayLabel(r.d)}</td><td>${f(r.u)}</td><td>${f(r.n)}</td><td>${f(r.b)}</td></tr>`).join("") + `</table>` : `<p class="note" style="margin:10px 0 0">아직 기록된 방문이 없어요. 오늘부터 쌓여요.</p>`)
     + `<p class="note" style="margin:8px 0 0">방문자 = 그날 들어온 기기 수 (같은 기기는 하루 1번). 관리자 탭에 로그인한 기기는 세지 않아요. 최근 14일까지 보여요.</p>`;
 }
-$("#a-load").addEventListener("click", () => { if (PIN) { loadVisits(); loadRvAdmin(); } });
+$("#a-load").addEventListener("click", () => { if (PIN) { loadVisits(); loadRvAdmin(); loadSrc(); } });
+/* 경로별 방문·주문: 링크에 ?s= 표시를 붙이기 시작한 날부터 집계 */
+const SRC_FROM = "2026-12-17";
+async function loadSrc() {
+  const el = $("#a-src"); el.classList.remove("hidden"); el.innerHTML = `<h3>경로별 방문·주문</h3><p class="note" style="margin:0">불러오는 중…</p>`;
+  const dg = (t) => String(t || "").replace(/\D/g, ""), f = (n) => Number(n).toLocaleString("ko-KR"), S = {}, at = (k) => (S[k] ||= { v:0, vn:0, o:0, on:0, or:0, amt:0 });
+  let visitOk = false, tagged = 0;
+  try { const j = await rvApi("db", "GET", "/values/방문기록!A2:D5000", "");
+    (j.values || []).forEach(r => { if (String(r[0] || "") < SRC_FROM) return; visitOk = true; const k = String(r[3] || "").trim(); if (k) tagged++; const x = at(k); x.v++; if (r[2] === "신규") x.vn++; }); } catch (e) {}
+  const first = {}; ALL.slice().sort((a, b) => (a.batch + a.no < b.batch + b.no ? -1 : 1)).forEach(x => { const h = dg(x.unit) || dg(x.phone); if (!(h in first)) first[h] = x.no; });
+  const got = {}; ALL.forEach(x => { if (got[x.no]) return; got[x.no] = 1; if ((x.batch || "") < SRC_FROM) return;
+    const k = srcOfMemo(x.memo), h = dg(x.unit) || dg(x.phone), y = at(k); y.o++; if (first[h] === x.no) y.on++; else y.or++; y.amt += Number(String(x.amount || "").replace(/\D/g, "")) || 0; });
+  const keys = Object.keys(S).sort((a, b) => (S[b].o - S[a].o) || (S[b].v - S[a].v));
+  el.innerHTML = `<h3>경로별 방문·주문</h3>`
+    + (keys.length ? `<table><tr><th>경로</th><th>방문</th><th>처음</th><th>주문</th><th>신규</th><th>재구매</th></tr>` + keys.map(k => { const x = S[k]; return `<tr><td>${esc(SRC_NAMES[k] || k)}</td><td>${f(x.v)}</td><td>${f(x.vn)}</td><td>${f(x.o)}</td><td>${f(x.on)}</td><td>${f(x.or)}</td></tr>`; }).join("") + `</table>` : `<p class="note" style="margin:0">아직 집계할 방문·주문이 없어요.</p>`)
+    + `<p class="note" style="margin:8px 0 0">${dayLabel(SRC_FROM)}부터 집계. 주문의 신규 = 그 세대의 첫 주문, 재구매 = 두 번째 이상. 링크: 톡방 ?s=talk · 문자 ?s=sms · 소개 카드 ?s=card${visitOk && !tagged ? "<br>방문의 경로 기록은 아직 꺼져 있어서 방문은 모두 '직접·표시 없음'으로 보여요. 주문의 경로는 지금부터 기록돼요." : ""}</p>`;
+}
 $("#a-re").addEventListener("click", e => { const b = e.target.closest("[data-off]"); if (!b) return;
   if (!confirm("이 손님을 안내 대상에서 뺄까요? (이 폰에만 저장돼요)")) return; const o = LS.get("cjoptout"); o.push(b.dataset.off); LS.set("cjoptout", o); renderRe(); });
 $("#a-copy").addEventListener("click", async () => {
