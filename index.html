@@ -230,6 +230,7 @@
     <!-- 주문 -->
     <section id="v-order">
       <div class="banner" id="banner"><small id="b-label"></small><b id="b-count"></b><small id="b-left"></small><small id="b-move" class="hidden" style="margin-top:8px;color:#fff;font-weight:900"></small></div>
+      <div class="box hidden" id="promo" style="font-size:15px;font-weight:900;text-align:center;color:var(--g)"></div>
       <div class="box" id="notice" style="font-size:14px;line-height:1.6"><b>매주 화·금 오후 4:30~5:30</b> 사이에 <b>주문하신 동의 무인택배함</b>에 넣어 드려요. 택배함에서 <b>세대 비밀번호</b>를 누르고 찾아가세요.<br>전달일 <b>오전 11시까지 입금 확인된 주문</b>만 그날 전달, 이후 주문은 다음 전달일로 넘어가요. 배달비는 <b>15만원 미만 주문만 3,000원</b> (15만원 이상 무료).<br><b>고기는 150g(1인분) 단위</b>로 담겨요. 갈비류는 600g, 사골육수는 1병(1.5L) 단위예요.<br>스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.<br><b>개별 진공 포장</b>을 원하시면 요청사항에 적어주세요.</div>
       <div class="box hidden" id="cart-note"></div>
       <button type="button" id="rv-sum" class="hidden"></button>
@@ -540,6 +541,13 @@ function setPhoto(p) { document.querySelectorAll(`img[data-pid="${p.id}"]`).forE
 function applyNotice(t) {   // 맨 위 안내문: 줄바꿈 유지, **글자** 는 굵게
   t = String(t || "").trim(); if (!t) return;
   $("#notice").innerHTML = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\r?\n/g, "<br>");
+  showPromo();
+}
+function showPromo() {   // 무료배송 기간에는 안내 상자를 띄우고, 안내문의 15만원 기준도 기간 기준으로 바꿔 보여 줌
+  const el = $("#promo"), on = promoOn(); el.classList.toggle("hidden", !on); if (!on) return;
+  el.textContent = promoLine() + "예요";
+  const n = $("#notice"), L = man(FREE_PROMO.over), [, m, d] = FREE_PROMO.until.split("-").map(Number);
+  n.innerHTML = n.innerHTML.replace("15만원 미만 주문만 3,000원", `${L} 미만 주문만 3,000원`).replace("(15만원 이상 무료)", `(${m}월 ${d}일까지 ${L} 이상 무료)`);
 }
 const acctHtml = () => `<div style="font-weight:700;font-size:14px;margin-top:6px">${CONFIG.bankName}</div><div class="acct"><b>${CONFIG.bankAccount}</b><button type="button" class="cp-acct">계좌 복사</button></div><div style="font-size:14px">예금주 ${CONFIG.bankHolder}</div>`;
 const esc = (t) => String(t).replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
@@ -569,7 +577,7 @@ function closeOf(b) {   // 회차(YYYY-MM-DD)의 주문·입금 마감 시각
   return { at, text: t, long: t, early: true };
 }
 /* 전달일 바꾸기: 쉬는 전달일은 "쉬는 날짜": "대신 전달하는 날짜" (대신 날이 없으면 "") */
-const MOVE_DAYS = { "2026-12-25": "2026-12-24" };   // 12/25(금) 성탄절 쉼 → 12/24(목)에 전달
+const MOVE_DAYS = { "2026-12-25": "2026-12-24", "2027-01-01": "2026-12-31" };   // 12/25(금)·1/1(금) 쉼 → 12/24(목)·12/31(목)에 전달
 const isPick = (c) => { const k = ds(c); return Object.values(MOVE_DAYS).includes(k) || (CONFIG.pickupDays.includes(c.getDay()) && !(k in MOVE_DAYS)); };
 function moveNote() {   // 바뀌는 전달일은 그 전 주 월요일부터 배너 아래에 알려 줌
   const now = kst(), out = [];
@@ -613,14 +621,20 @@ function drawWay() {
   $("#way-note").textContent = ship ? ("화·금 오전 11시까지 입금 확인된 주문을 그날 택배로 보내드려요." + (SHIP.note ? " " + SHIP.note : "")) : "";
   $("#way-note").classList.toggle("hidden", !ship);
 }
+/* 기간 한정 무료배송: until 날짜(주문하는 날 기준)까지 over 원 이상이면 배달비 무료. 지나면 저절로 원래 기준(15만원)으로 돌아감 */
+const FREE_PROMO = { until: "2026-12-31", over: 20000 };
+const promoOn = () => ds(kst()) <= FREE_PROMO.until;
+const man = (v) => (v % 10000 ? won(v) : (v / 10000) + "만원");
+const promoLine = () => { const [, m, d] = FREE_PROMO.until.split("-").map(Number); return `${m}월 ${d}일까지 ${man(FREE_PROMO.over)} 이상 주문은 배달비 무료`; };
 function feeInfo(goods, hasSise, n) {   // 15만원 미만 3,000원 / 이상 무료 / 시세 포함이면 확정 후 안내
   if (!n) return { amount:0, text:"", short:"" };
   if (isShip()) { const fr = SHIP.free;
     if (fr && goods >= fr && !hasSise) return { amount:0, text:`${won(fr)} 이상 · 택배비 무료`, short:`택배비 무료 (${won(fr)} 이상)` };
     return { amount:SHIP.fee, text:`택배비 ${won(SHIP.fee)} 포함` + (fr ? ` (${won(fr)} 이상 무료)` : ""), short:`택배비 ${won(SHIP.fee)}` + (fr ? ` (${won(fr)} 이상 무료)` : "") }; }
-  if (hasSise && goods < CONFIG.freeOver) return { amount:CONFIG.fee, text:"배달비 3,000원 포함 · 시세 확정 후 15만원 이상이면 무료", short:"3,000원 (15만원 이상이면 무료)" };
-  if (goods >= CONFIG.freeOver) return { amount:0, text:"15만원 이상 · 배달비 무료", short:"무료 (15만원 이상)" };
-  return { amount:CONFIG.fee, text:"배달비 3,000원 포함 (15만원 미만)", short:"3,000원 (15만원 미만)" };
+  const fo = promoOn() ? FREE_PROMO.over : CONFIG.freeOver, L = man(fo);
+  if (hasSise && goods < fo) return { amount:CONFIG.fee, text:`배달비 3,000원 포함 · 시세 확정 후 ${L} 이상이면 무료`, short:`3,000원 (${L} 이상이면 무료)` };
+  if (goods >= fo) return { amount:0, text:`${L} 이상 · 배달비 무료`, short:`무료 (${L} 이상)` };
+  return { amount:CONFIG.fee, text:`배달비 3,000원 포함 (${L} 미만)`, short:`3,000원 (${L} 미만)` };
 }
 function pickupDay(c) {   // 마감일 = 픽업일, 토·일이면 월요일
   const d = new Date(c); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate()+1);
@@ -680,6 +694,7 @@ function render() {
   $("#b-count").textContent = countdown(B.close);
   const totalQty = Object.values(qty).reduce((a,b)=>a+b,0);
   $("#b-left").textContent = "매주 화·금 오후 4:30~5:30 · 무인택배함";
+  showPromo();
   { const mv = moveNote(), el = $("#b-move"); el.textContent = mv; el.classList.toggle("hidden", !mv); }
   let lastG = "", lastS = "";
   const gCount = {}, gSel = {}; PRODUCTS.forEach(p => { if (p.off) return; const g = DG(p); if (!VAR_OF[p.id]) gCount[g] = (gCount[g] || 0) + 1; if (qty[p.id]) gSel[g] = (gSel[g] || 0) + 1; });
