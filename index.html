@@ -717,6 +717,18 @@ function showPickup() {
 }
 function countdown(c) { const ms = c - kst(); if (ms <= 0) return "마감"; const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000); return h > 0 ? `${h}시간 ${m}분` : `${m}분`; }
 
+/* ── 뒤로 가기 ──
+   한 페이지짜리 화면이라 아이폰에서 뒤로 밀면(또는 뒤로 버튼) 사이트 밖으로 나가 버렸음.
+   팝업·사진 확대·탭 이동·주문 완료를 열 때마다 방문 기록을 한 칸 쌓아, 뒤로 가면 그것만 닫히고 주문 화면으로 돌아오게 함 */
+const NAV = []; let NAV_SKIP = 0;
+try { history.scrollRestoration = "manual"; } catch (e) {}
+function navOpen(k, close) { const x = NAV.find(n => n.k === k); if (x) { x.close = close; return; } NAV.push({ k, close }); try { history.pushState({ cj:k }, ""); } catch (e) {} }
+function navDrop(k) {   // 화면의 닫기 버튼으로 닫았을 때: 쌓아 둔 기록도 한 칸 되돌림
+  const i = NAV.findIndex(n => n.k === k); if (i < 0) return; const top = i === NAV.length - 1; NAV.splice(i, 1);
+  if (top) { NAV_SKIP++; try { history.back(); } catch (e) { NAV_SKIP--; } } }
+function navSwap(a, k, close) { const x = NAV.find(n => n.k === a); if (!x) return navOpen(k, close); x.k = k; x.close = close; }
+window.addEventListener("popstate", () => { if (NAV_SKIP > 0) { NAV_SKIP--; return; } const x = NAV.pop(); if (x) x.close(); });
+
 /* ── 크리스마스 & 연말 홈파티 기획전 ──
    · XS_UNTIL 회차(12/31) 주문 마감까지만 담을 수 있고, 그 뒤에는 화면에서 저절로 빠짐. 지난 주문 표시는 그대로 남음
    · 세트 가격은 구성 품목 정가 합계 그대로(할인 없음). 증정품은 세트 수에 맞춰 자동으로 0원 추가, 일반 메뉴에는 안 보임
@@ -747,7 +759,7 @@ const yukOk = () => { const y = prodOf(XS_YUK); return y && !y.off && y.status !
 function xsClean() {   // 기간이 끝났거나 구성 품목이 품절되면 담아 둔 세트를 뺌
   const on = xsOn(), gone = [];
   XS_SETS.forEach(s => { if (setQ[s.id] && (!on || !xsAvail(s))) { if (on) gone.push(s.name); delete setQ[s.id]; } });
-  if (!on) { const pop = document.querySelector(".ev-back.xsb"); if (pop) pop.remove(); }
+  if (!on) { const pop = document.querySelector(".ev-back.xsb"); if (pop) { pop.remove(); navDrop("pop"); } }
   if (gone.length) { $("#cart-note").textContent = `${gone.join(", ")} 세트는 구성 품목이 품절되어 담은 메뉴에서 뺐어요.`; $("#cart-note").classList.remove("hidden"); }
 }
 function xsBoxHtml() {
@@ -804,8 +816,8 @@ function showXmas(force) {
       <button class="go" data-ev="go">세트 담고 주문 계속하기</button><button class="later" data-ev="hide">오늘은 그만 보기</button></div></div>`;
   d.addEventListener("click", e => { const a = e.target.closest("[data-ev]"), act = a ? a.dataset.ev : (e.target === d ? "close" : ""); if (!act) return;
     if (act === "hide") { try { localStorage.setItem("cj_xs_hide", ds(kst())); } catch (x) {} }
-    d.remove(); if (act === "go") $("#xs-box").scrollIntoView({ behavior:"smooth", block:"start" }); });
-  document.body.appendChild(d); xsDraw();
+    d.remove(); navDrop("pop"); if (act === "go") setTimeout(() => $("#xs-box").scrollIntoView({ behavior:"smooth", block:"start" }), 80); });
+  document.body.appendChild(d); navOpen("pop", () => d.remove()); xsDraw();
 }
 
 /* 상태 */
@@ -886,7 +898,7 @@ document.addEventListener("click", async (e) => {
   if (cp) { try { await navigator.clipboard.writeText(CONFIG.bankAccount); cp.textContent = "복사됨"; setTimeout(() => cp.textContent = "계좌 복사", 1500); } catch { prompt("계좌번호를 복사하세요", CONFIG.bankAccount); } return; }
   const z = e.target.closest("[data-zoom]");
   if (z) { const p = PRODUCTS.find(x => x.id === z.dataset.zoom); const d = document.createElement("div"); d.className = "zoom";
-    d.innerHTML = `<img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${p.name}"><p>${p.name}${CAP_IDS.includes(p.id) ? ` · ${capOf(p.id).replace("<br>"," · ")}` : ""}<br><small style="font-weight:400">눌러서 닫기</small></p>`; d.addEventListener("click", () => d.remove()); document.body.appendChild(d); return; }
+    d.innerHTML = `<img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${p.name}"><p>${p.name}${CAP_IDS.includes(p.id) ? ` · ${capOf(p.id).replace("<br>"," · ")}` : ""}<br><small style="font-weight:400">눌러서 닫기</small></p>`; d.addEventListener("click", () => { d.remove(); navDrop("zoom"); }); document.body.appendChild(d); navOpen("zoom", () => d.remove()); return; }
   const gh = e.target.closest("[data-g]"); if (gh) { const g = gh.dataset.g; OPEN_G.has(g) ? OPEN_G.delete(g) : OPEN_G.add(g); render(); return; }
   const vb = e.target.closest("[data-var]"); if (vb) { sel[vb.dataset.base] = vb.dataset.var; render(); return; }
   const xb = e.target.closest("[data-xs]");
@@ -926,8 +938,8 @@ function showEvent() {
     <div class="ev-foot"><p class="ev-hurry">빠른 마감이 예상돼요. 서둘러 선점하세요!</p><button class="go" data-ev="go">이벤트 고기 담으러 가기</button><button class="later" data-ev="hide">오늘은 그만 보기</button></div></div>`;
   d.addEventListener("click", e => { const a = e.target.closest("[data-ev]"), act = a ? a.dataset.ev : (e.target === d ? "close" : ""); if (!act) return;
     if (act === "hide") { try { localStorage.setItem("cj_ev_hide", ds(kst())); } catch (x) {} }
-    d.remove(); if (act === "go") { const el = document.querySelector(`.plus[data-id="${live[0].id}"]`); if (el) el.closest(".item").previousElementSibling.scrollIntoView({ behavior:"smooth", block:"start" }); } });
-  document.body.appendChild(d);
+    d.remove(); navDrop("pop"); if (act === "go") { const el = document.querySelector(`.plus[data-id="${live[0].id}"]`); if (el) el.closest(".item").previousElementSibling.scrollIntoView({ behavior:"smooth", block:"start" }); } });
+  document.body.appendChild(d); navOpen("pop", () => d.remove());
 }
 /* ── 방문 수 세기: 같은 기기는 하루 1번만, 주문 DB 시트의 '방문기록' 탭에 한 줄 추가 (날짜·시각·처음/재방문만, 개인정보 없음).
       관리자 탭에 로그인한 기기는 세지 않음. 실패해도 주문 화면에는 영향 없음 ── */
@@ -986,6 +998,7 @@ $("#submit").addEventListener("click", async () => {
     setQ = {};
     LAST = o; $("#d-paid").disabled = false; $("#d-paid-ok").classList.add("hidden"); $("#d-pickup").textContent = "'내 주문 확인'에서 이름과 전화번호로 주문 상태를 볼 수 있어요.";
     $("#v-order").classList.add("hidden"); $("#v-done").classList.remove("hidden"); showPickup(); window.scrollTo(0, 0);
+    navOpen("done", () => { $("#v-done").classList.add("hidden"); $("#v-order").classList.remove("hidden"); render(); });
   } catch (e) {
     $("#err").textContent = "주문 전송이 안 됐어요. 잠시 후 다시 눌러주세요."; $("#err").classList.remove("hidden");
   } finally { sending = false; render(); }
@@ -999,13 +1012,19 @@ $("#d-paid").addEventListener("click", async () => {
   try { await post(CONFIG.hook.paid, { no: LAST.no, name: LAST.name, unit: LAST.unit, total: LAST.total, depositor: LAST.name }); $("#d-paid-ok").classList.remove("hidden"); showPickup(); }
   catch { alert("알림 전송이 안 됐어요. 다시 눌러주세요."); $("#d-paid").disabled = false; }
 });
-$("#again").addEventListener("click", () => { qty = {}; setQ = {}; $("#f-notify").checked = false; ["#f-name","#f-phone","#f-unit","#f-memo"].forEach(s => $(s).value = ""); $("#v-done").classList.add("hidden"); $("#v-order").classList.remove("hidden"); render(); });
+$("#again").addEventListener("click", () => { qty = {}; setQ = {}; $("#f-notify").checked = false; ["#f-name","#f-phone","#f-unit","#f-memo"].forEach(s => $(s).value = ""); $("#v-done").classList.add("hidden"); $("#v-order").classList.remove("hidden"); navDrop("done"); render(); });
 
 /* 탭 */
+function showTab(v) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.v === v));
+  ["order","done","track","admin"].forEach(k => $("#v-"+k).classList.add("hidden"));
+  $("#v-" + v).classList.remove("hidden");
+}
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on")); b.classList.add("on");
-  ["order","done","track","admin"].forEach(v => $("#v-"+v).classList.add("hidden"));
-  $("#v-" + b.dataset.v).classList.remove("hidden");
+  const v = b.dataset.v, home = () => { showTab("order"); window.scrollTo(0, 0); };
+  showTab(v);
+  if (v === "order") { navDrop("done"); navDrop("tab"); }   // 주문 탭으로 직접 돌아오면 쌓아 둔 기록 정리
+  else navSwap("done", "tab", home);                          // 다른 탭: 뒤로 가면 주문 화면으로
 }));
 
 /* 조회 + 후기 */
@@ -1143,10 +1162,10 @@ function renderReviews() {
 }
 function rvOpen(list, at) {   // list: [{ src, dl(저장 파일 이름, 관리자만) }]
   $("#rv-list").innerHTML = list.map(x => `<div class="pv"><img src="${x.src}" alt="후기 사진">${x.dl ? `<a class="mini" href="${x.src}" download="${esc(x.dl)}">사진 저장</a>` : ""}</div>`).join("");
-  $("#rv-ov").classList.remove("hidden"); const t = $("#rv-list").children[at || 0]; $("#rv-list").scrollTop = 0; if (t && at) t.scrollIntoView();
+  $("#rv-ov").classList.remove("hidden"); navOpen("rv", () => $("#rv-ov").classList.add("hidden")); const t = $("#rv-list").children[at || 0]; $("#rv-list").scrollTop = 0; if (t && at) t.scrollIntoView();
 }
-$("#rv-x").addEventListener("click", () => $("#rv-ov").classList.add("hidden"));
-$("#rv-ov").addEventListener("click", (e) => { if (e.target.id === "rv-ov" || e.target.id === "rv-list") $("#rv-ov").classList.add("hidden"); });
+$("#rv-x").addEventListener("click", () => { $("#rv-ov").classList.add("hidden"); navDrop("rv"); });
+$("#rv-ov").addEventListener("click", (e) => { if (e.target.id === "rv-ov" || e.target.id === "rv-list") { $("#rv-ov").classList.add("hidden"); navDrop("rv"); } });
 $("#rv-sum").addEventListener("click", () => $("#rv-pub").scrollIntoView({ behavior:"smooth", block:"start" }));
 $("#rv-pub").addEventListener("click", (e) => {
   if (e.target.id === "rv-more") { rvShow += 10; return renderReviews(); }
@@ -1482,17 +1501,27 @@ $("#a-load").addEventListener("click", () => { if (PIN) { loadVisits(); loadRvAd
 const SRC_FROM = "2026-12-17";
 async function loadSrc() {
   const el = $("#a-src"); el.classList.remove("hidden"); el.innerHTML = `<h3>경로별 방문·주문</h3><p class="note" style="margin:0">불러오는 중…</p>`;
-  const dg = (t) => String(t || "").replace(/\D/g, ""), f = (n) => Number(n).toLocaleString("ko-KR"), S = {}, at = (k) => (S[k] ||= { v:0, vn:0, o:0, on:0, or:0, amt:0 });
-  let visitOk = false, tagged = 0;
+  const dg = (t) => String(t || "").replace(/\D/g, ""), f = (n) => Number(n).toLocaleString("ko-KR"), mk = () => ({ v:0, vn:0, o:0, on:0, or:0, amt:0 });
+  const S = {}, D = {}, at = (k) => (S[k] ||= mk()), day = (d, k) => ((D[d] ||= {})[k] ||= mk());   // S: 경로별 합계 / D: 날짜 → 경로별
+  let visitOk = false, tagged = 0; const when = {};   // when: 주문번호 → 접수한 날
   try { const j = await rvApi("db", "GET", "/values/방문기록!A2:D5000", "");
-    (j.values || []).forEach(r => { if (String(r[0] || "") < SRC_FROM) return; visitOk = true; const k = String(r[3] || "").trim(); if (k) tagged++; const x = at(k); x.v++; if (r[2] === "신규") x.vn++; }); } catch (e) {}
+    (j.values || []).forEach(r => { const d = String(r[0] || "").slice(0, 10); if (d < SRC_FROM) return; visitOk = true; const k = String(r[3] || "").trim(); if (k) tagged++;
+      [at(k), day(d, k)].forEach(x => { x.v++; if (r[2] === "신규") x.vn++; }); }); } catch (e) {}
+  try { const j = await rvApi("db", "GET", "/values/Orders_Log!A2:K3000", "");   // 주문번호(A) → 접수시각(K)의 날짜
+    (j.values || []).forEach(r => { const d = String(r[10] || "").slice(0, 10); if (r[0] && /^\d{4}-\d\d-\d\d$/.test(d)) when[String(r[0]).trim()] = d; }); } catch (e) {}
   const first = {}; ALL.slice().sort((a, b) => (a.batch + a.no < b.batch + b.no ? -1 : 1)).forEach(x => { const h = dg(x.unit) || dg(x.phone); if (!(h in first)) first[h] = x.no; });
-  const got = {}; ALL.forEach(x => { if (got[x.no]) return; got[x.no] = 1; if ((x.batch || "") < SRC_FROM) return;
-    const k = srcOfMemo(x.memo), h = dg(x.unit) || dg(x.phone), y = at(k); y.o++; if (first[h] === x.no) y.on++; else y.or++; y.amt += Number(String(x.amount || "").replace(/\D/g, "")) || 0; });
-  const keys = Object.keys(S).sort((a, b) => (S[b].o - S[a].o) || (S[b].v - S[a].v));
+  const got = {}; let noDate = 0; ALL.forEach(x => { if (got[x.no]) return; got[x.no] = 1; if ((x.batch || "") < SRC_FROM) return;
+    const k = srcOfMemo(x.memo), h = dg(x.unit) || dg(x.phone), d = when[x.no] || (noDate++, x.batch);   // 접수한 날을 못 읽은 주문은 회차 날짜로
+    [at(k), day(d, k)].forEach(y => { y.o++; if (first[h] === x.no) y.on++; else y.or++; y.amt += Number(String(x.amount || "").replace(/\D/g, "")) || 0; }); });
+  const keys = Object.keys(S).sort((a, b) => (S[b].o - S[a].o) || (S[b].v - S[a].v)), today = ds(kst());
+  const cells = (x) => `<td>${f(x.v)}</td><td>${f(x.vn)}</td><td>${f(x.o)}</td><td>${f(x.on)}</td><td>${f(x.or)}</td>`, head = (c) => `<tr><th>${c}</th><th>방문</th><th>처음</th><th>주문</th><th>신규</th><th>재구매</th></tr>`;
+  const days = Object.keys(D).sort().reverse();
   el.innerHTML = `<h3>경로별 방문·주문</h3>`
-    + (keys.length ? `<table><tr><th>경로</th><th>방문</th><th>처음</th><th>주문</th><th>신규</th><th>재구매</th></tr>` + keys.map(k => { const x = S[k]; return `<tr><td>${esc(SRC_NAMES[k] || k)}</td><td>${f(x.v)}</td><td>${f(x.vn)}</td><td>${f(x.o)}</td><td>${f(x.on)}</td><td>${f(x.or)}</td></tr>`; }).join("") + `</table>` : `<p class="note" style="margin:0">아직 집계할 방문·주문이 없어요.</p>`)
-    + `<p class="note" style="margin:8px 0 0">${dayLabel(SRC_FROM)}부터 집계. 주문의 신규 = 그 세대의 첫 주문, 재구매 = 두 번째 이상. 링크: 톡방 ?s=talk · 문자 ?s=sms · 소개 카드 ?s=card${visitOk && !tagged ? "<br>방문의 경로 기록은 아직 꺼져 있어서 방문은 모두 '직접·표시 없음'으로 보여요. 주문의 경로는 지금부터 기록돼요." : ""}</p>`;
+    + (keys.length ? `<table>${head("경로")}` + keys.map(k => `<tr><td>${esc(SRC_NAMES[k] || k)}</td>${cells(S[k])}</tr>`).join("") + `</table>`
+        + `<h3 style="margin-top:16px">날짜별</h3><table>${head("날짜 · 경로")}` + days.map(d => { const sum = mk(); keys.forEach(k => { const x = D[d][k]; if (x) Object.keys(sum).forEach(q => { sum[q] += x[q]; }); });
+            return `<tr class="${d === today ? "cur" : ""}" style="font-weight:900"><td>${dayLabel(d)}</td>${cells(sum)}</tr>` + keys.filter(k => D[d][k]).map(k => `<tr><td style="padding-left:14px">${esc(SRC_NAMES[k] || k)}</td>${cells(D[d][k])}</tr>`).join(""); }).join("") + `</table>`
+      : `<p class="note" style="margin:0">아직 집계할 방문·주문이 없어요.</p>`)
+    + `<p class="note" style="margin:8px 0 0">${dayLabel(SRC_FROM)}부터 집계. 날짜별 표에서 방문은 들어온 날, 주문은 접수한 날 기준${noDate ? ` (접수한 날을 못 읽은 주문 ${noDate}건은 회차 날짜)` : ""}. 주문의 신규 = 그 세대의 첫 주문, 재구매 = 두 번째 이상. 링크: 톡방 ?s=talk · 문자 ?s=sms · 소개 카드 ?s=card${visitOk && !tagged ? "<br>방문의 경로 기록은 아직 꺼져 있어서 방문은 모두 '직접·표시 없음'으로 보여요. 주문의 경로는 지금부터 기록돼요." : ""}</p>`;
 }
 $("#a-re").addEventListener("click", e => { const b = e.target.closest("[data-off]"); if (!b) return;
   if (!confirm("이 손님을 안내 대상에서 뺄까요? (이 폰에만 저장돼요)")) return; const o = LS.get("cjoptout"); o.push(b.dataset.off); LS.set("cjoptout", o); renderRe(); });
