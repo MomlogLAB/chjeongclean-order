@@ -211,6 +211,57 @@
   .item.soldout .thumb, .item.soldout .info { opacity:.45; }
   .item.soldout .step button { border-color:#CCC; color:#BBB; background:#F4F4F4; }
   .inote { font-size:13px; font-weight:700; color:var(--g); margin-top:2px; }
+  /* 크리스마스 & 연말 홈파티 기획전 */
+  .ev.xs { max-height:92vh; display:flex; flex-direction:column; word-break:keep-all; }
+  .ev.xs .ev-top { padding:22px 60px 18px 22px; flex:none; }
+  .ev.xs .ev-top .x { width:44px; height:44px; top:10px; right:10px; }
+  .ev.xs .ev-top .kick { letter-spacing:.06em; font-size:12px; }
+  .ev.xs .ev-top h3 { font-size:23px; margin:8px 0 6px; }
+  .ev.xs .ev-body { overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px 6px; flex:1; min-height:0; }
+  .ev.xs .ev-foot { border-top:1px solid #E6DFCF; padding-top:12px; flex:none; }
+  .ev.xs .ev-foot .go:disabled { opacity:.4; }
+  .ev.xs .ev-foot .later { padding:10px 16px; margin-top:4px; color:#6E6654; }
+  .xs-card { background:#fff; border:1px solid #E6DFCF; border-radius:16px; padding:14px; margin-bottom:12px; }
+  .xs-card.rec { border:2px solid #C9A45C; box-shadow:0 6px 20px rgba(201,164,92,.22); }
+  .xs-h { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .xs-h b { font-size:18px; font-weight:900; color:#17352A; letter-spacing:-.02em; }
+  .rc { display:inline-block; font-size:11px; font-weight:900; color:#E3C27E; background:#17352A; border-radius:99px; padding:3px 9px; vertical-align:middle; white-space:nowrap; }
+  .xs-h .wt { margin-left:auto; font-size:14px; font-weight:900; color:#6E6654; }
+  .xs-r { display:flex; align-items:center; gap:12px; padding:6px 0; border-top:1px solid #EFE8D8; font-size:15px; font-weight:700; color:#1B1B1B; }
+  .xs-r img { width:44px; height:44px; object-fit:cover; border-radius:8px; flex:none; background:#F2F2F2; }
+  .xs-r > span { flex:1; } .xs-r > span small { display:block; font-size:12px; font-weight:700; color:#6E6654; } .xs-r i { font-style:normal; font-weight:800; color:#17352A; }
+  .xs-chips { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0 0; border-top:1px solid #EFE8D8; }
+  .xs-chips span { font-size:13px; font-weight:800; border-radius:99px; padding:4px 10px; color:#17352A; background:#EEF6F1; border:1px solid #CFE3D8; }
+  .xs-chips span.g { color:#7A4E00; background:#FFF4D6; border-color:#E8CF8E; }
+  .xs-b { display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+  .xs-b .pr { font-size:22px; font-weight:900; color:#17352A; letter-spacing:-.02em; }
+  .xs-so { display:none; font-size:13px; font-weight:800; color:#8A4B12; margin-top:6px; } .soldx .xs-so { display:block; } .soldx .pr, .soldx .nm, .soldx .cp, .soldx .gf, .soldx .xs-h, .soldx .xs-r, .soldx .xs-chips { opacity:.45; }
+  .xs-step { display:flex; align-items:center; gap:6px; flex:none; }
+  .xs-step button { width:44px; height:44px; border-radius:50%; border:2px solid #1F6B4E; background:#fff; color:#1F6B4E; font-size:22px; font-weight:900; line-height:1; padding:0; font-family:inherit; }
+  .xs-step button.plus { background:#1F6B4E; color:#fff; }
+  .xs-step button:disabled { opacity:.3; }
+  .xs-step b { min-width:48px; text-align:center; font-size:16px; font-weight:900; color:#1B1B1B; }
+  .xs-yuk { background:#fff; border:1px solid #CFE3D8; border-radius:16px; padding:12px 14px; margin-bottom:12px; }
+  .xs-yuk .yt { font-size:15px; font-weight:900; color:#17352A; margin-bottom:4px; }
+  .xs-yuk .xs-r { border-top:0; padding-bottom:0; }
+  .xs-info { padding:2px 6px 6px; } .xs-info b.t { display:block; font-size:13px; font-weight:900; color:#17352A; padding:6px 0 8px; }
+  .xs-info div { display:flex; gap:12px; padding:8px 0; border-top:1px solid #E6DFCF; font-size:14px; line-height:1.5; font-weight:600; color:#1B1B1B; }
+  .xs-info div span { width:64px; flex:none; font-weight:900; color:#7A4E00; }
+  .xs-tot { display:flex; justify-content:space-between; align-items:flex-end; } .xs-tot span { font-size:14px; font-weight:800; color:#6E6654; } .xs-tot b { font-size:22px; font-weight:900; color:#17352A; }
+  .xs-gl { margin:4px 0 0; font-size:13px; font-weight:800; color:#7A4E00; text-align:right; } .xs-gl:empty { display:none; }
+  .ev.xs .ev-foot .go { margin-top:10px; }
+  #xs-box { border:2px solid #C9A45C; background:#FBF8F1; border-radius:14px; overflow:hidden; margin:0 0 20px; scroll-margin-top:12px; word-break:keep-all; } #xs-box.hidden { display:none; }
+  .xs-top { background:#17352A; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .xs-top small { display:block; font-size:11px; font-weight:700; color:#C9A45C; } .xs-top b { display:block; font-size:15px; font-weight:900; color:#F4EEDD; margin-top:2px; line-height:1.3; }
+  .xs-top button { flex:none; border:1px solid #C9A45C; background:none; color:#E3C27E; border-radius:99px; padding:12px 12px; font-size:13px; font-weight:800; font-family:inherit; }
+  .xs-row { display:flex; align-items:center; gap:8px; padding:12px 14px; border-top:1px solid #E6DFCF; } .xs-row:first-child { border-top:0; }
+  .xs-row .xi { flex:1; min-width:0; } .xs-row .nm { font-size:16px; font-weight:900; color:#17352A; } .xs-row .nm .wt { font-size:13px; font-weight:800; color:#6E6654; margin-left:2px; }
+  .xs-row .cp { font-size:13px; font-weight:600; color:#5B6B63; line-height:1.5; margin-top:2px; } .xs-row .gf { font-size:13px; font-weight:800; color:#7A4E00; line-height:1.5; }
+  .xs-row .pr { font-size:17px; font-weight:900; color:var(--r); margin-top:2px; }
+  .xs-gift0 { display:flex; justify-content:space-between; gap:8px; margin:0 14px 12px; background:#FFF4D6; border:1px solid #E8CF8E; border-radius:10px; padding:9px 12px; font-size:14px; font-weight:800; color:#7A4E00; line-height:1.5; } .xs-gift0 span:last-child { flex:none; white-space:nowrap; }
+  .xs-add { display:flex; justify-content:space-between; align-items:center; gap:8px; width:calc(100% - 28px); margin:0 14px 12px; border:1.5px solid #1F6B4E; background:#fff; color:#17352A; border-radius:12px; padding:12px; font-size:14px; font-weight:900; font-family:inherit; text-align:left; } .xs-add b { color:var(--r); white-space:nowrap; }
+  .xs-ft { margin:0; padding:10px 14px; border-top:1px solid #E6DFCF; font-size:12px; line-height:1.6; font-weight:700; color:#6E6654; }
+  .xs-l { font-weight:800; color:#17352A; } .xs-l.g { color:#7A4E00; font-weight:700; padding-left:10px; }
 </style>
 </head>
 <body>
@@ -234,6 +285,7 @@
       <div class="box" id="notice" style="font-size:14px;line-height:1.6"><b>매주 화·금 오후 4:30~5:30</b> 사이에 <b>주문하신 동의 무인택배함</b>에 넣어 드려요. 택배함에서 <b>세대 비밀번호</b>를 누르고 찾아가세요.<br>전달일 <b>오전 11시까지 입금 확인된 주문</b>만 그날 전달, 이후 주문은 다음 전달일로 넘어가요. 배달비는 <b>15만원 미만 주문만 3,000원</b> (15만원 이상 무료).<br><b>고기는 150g(1인분) 단위</b>로 담겨요. 갈비류는 600g, 사골육수는 1병(1.5L) 단위예요.<br>스테이크, 구이용 원하시는 두께는 요청사항에 적어주세요.<br><b>개별 진공 포장</b>을 원하시면 요청사항에 적어주세요.</div>
       <div class="box hidden" id="cart-note"></div>
       <button type="button" id="rv-sum" class="hidden"></button>
+      <div id="xs-box" class="hidden"></div>
       <h2>메뉴</h2>
       <div id="items"></div>
       <div style="margin-top:24px">
@@ -489,7 +541,7 @@ const unitOf = (p) => ({ step:150, min:1, ...(UNIT[p.id]||{}) });
 PRODUCTS.forEach(p => { if (p.geun) p.price = Math.round(p.geun * unitOf(p).step / 600); });
 const amtLabel = (p, n) => { const u = unitOf(p); return u.label ? u.label(n) : `${(n*u.step).toLocaleString("ko-KR")}g`; };
 const amtSub = (p, n) => { const u = unitOf(p); if (u.sub) return u.sub(n); const g = n*u.step; return u.step===150 ? `약 ${g/150}인분` : `${u.step}g 단위`; };
-const fmtAmt = (name, v) => { if (name === "배달비") return ""; if (/^사골육수[+&]/.test(name)) return `${Number(v)/1500}세트`; if (/^사골육수/.test(name)) return `${Number(v)/1500}병`; if (/^삶은고기/.test(name)) return `${Number(v)/150}개`; if (/소스 \(/.test(name)) return `${Number(v)}개`; if (String(name).startsWith("팩 국거리")) return `${Number(v)/120}팩`; const p = PRODUCTS.find(x=>x.name===name); return p && unitOf(p).bottle ? `${Number(v)/1500}병` : `${Number(v).toLocaleString("ko-KR")}g`; };
+const fmtAmt = (name, v) => { if (name === "배달비") return ""; if (/^\[연말세트\]/.test(name)) return `${Number(v)}세트`; if (/^\[증정\]/.test(name)) return `${Number(v)}${/떡갈비/.test(name) ? "장" : "개"}`; if (/^사골육수[+&]/.test(name)) return `${Number(v)/1500}세트`; if (/^사골육수/.test(name)) return `${Number(v)/1500}병`; if (/^삶은고기/.test(name)) return `${Number(v)/150}개`; if (/소스 \(/.test(name)) return `${Number(v)}개`; if (String(name).startsWith("팩 국거리")) return `${Number(v)/120}팩`; const p = PRODUCTS.find(x=>x.name===name); return p && unitOf(p).bottle ? `${Number(v)/1500}병` : `${Number(v).toLocaleString("ko-KR")}g`; };
 /* ============================================ */
 
 /* 메뉴판 시트 읽기 (가격·설명·상태). 실패하면 위에 적힌 기본값 그대로 사용 */
@@ -552,6 +604,8 @@ function showPromo() {   // 무료배송 기간에는 안내 상자를 띄우고
 }
 const acctHtml = () => `<div style="font-weight:700;font-size:14px;margin-top:6px">${CONFIG.bankName}</div><div class="acct"><b>${CONFIG.bankAccount}</b><button type="button" class="cp-acct">계좌 복사</button></div><div style="font-size:14px">예금주 ${CONFIG.bankHolder}</div>`;
 const esc = (t) => String(t).replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+const isXsLine = (i) => /^\[(연말세트|증정)\]/.test(i);
+const itemsHtml = (list) => list.filter(isXsLine).map(i => `<div class="xs-l${i.startsWith("[증정]") ? " g" : ""}">${i}</div>`).join("") + list.filter(i => !isXsLine(i)).join(", ");
 
 const $ = (s) => document.querySelector(s);
 const won = (n) => n.toLocaleString("ko-KR") + "원";
@@ -663,6 +717,97 @@ function showPickup() {
 }
 function countdown(c) { const ms = c - kst(); if (ms <= 0) return "마감"; const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000); return h > 0 ? `${h}시간 ${m}분` : `${m}분`; }
 
+/* ── 크리스마스 & 연말 홈파티 기획전 ──
+   · XS_UNTIL 회차(12/31) 주문 마감까지만 담을 수 있고, 그 뒤에는 화면에서 저절로 빠짐. 지난 주문 표시는 그대로 남음
+   · 세트 가격은 구성 품목 정가 합계 그대로(할인 없음). 증정품은 세트 수에 맞춰 자동으로 0원 추가, 일반 메뉴에는 안 보임
+   · 시트 저장: 품목(F)·수량(G)·포장코드(M)에 세트(s1~s3:세트 수) → 증정(g..:개수) → 고기(구성분을 부위별로 합친 g) 순서로 한 줄씩 */
+const XS_UNTIL = "2026-12-31";
+const XS_SETS = [
+  { id:"s1", name:"둘이서 홈파티", price:43500, grams:300, comps:[["b04",150,"갈비살"],["b06",150,"1+ 채끝"]], gifts:[["g05",1]] },
+  { id:"s2", name:"우리 가족 홈파티", rec:true, price:69750, grams:450, comps:[["b04",150,"갈비살"],["b01",150,"살치살"],["b03",150,"1+ 새우살등심"]], gifts:[["g25",1]] },
+  { id:"s3", name:"프리미엄 홈파티", price:114750, grams:750, comps:[["b04",150,"갈비살"],["b01",300,"살치살"],["b06",150,"1+ 채끝"],["b03",150,"1+ 새우살등심"]], gifts:[["g13",3],["g05",1]] },
+];
+const XS_GIFTS = { g05:{ name:"사골육수 500ml", unit:"개" }, g25:{ name:"사골육수 1.5L", unit:"개" }, g13:{ name:"수제 떡갈비 130g", unit:"장" } };
+const XS_TAG = "[연말세트] ", GF_TAG = "[증정] ", XS_YUK = "b30";
+const xsSet = (id) => XS_SETS.find(s => s.id === id);
+const prodOf = (id) => PRODUCTS.find(p => p.id === id);
+let setQ = {};   // 세트 id -> 담은 세트 수
+const xsOn = () => batch().batch <= XS_UNTIL;
+const xsAvail = (s) => s.comps.every(([id]) => { const p = prodOf(id); return p && p.status !== "품절"; });   // 구성 품목이 하나라도 품절이면 그 세트는 못 담음
+const xsPicked = () => XS_SETS.filter(s => setQ[s.id] > 0);
+const xsCount = () => xsPicked().reduce((a, s) => a + setQ[s.id], 0);
+const xsSum = () => xsPicked().reduce((a, s) => a + s.price * setQ[s.id], 0);
+function xsGifts(q) { const g = {}; XS_SETS.forEach(s => { const n = q[s.id] || 0; if (n) s.gifts.forEach(([id, k]) => { g[id] = (g[id] || 0) + k * n; }); });
+  return Object.keys(XS_GIFTS).filter(id => g[id]).map(id => ({ id, n: g[id], name: XS_GIFTS[id].name, unit: XS_GIFTS[id].unit })); }
+function xsInSet(q) { const m = {}; XS_SETS.forEach(s => { const n = q[s.id] || 0; if (n) s.comps.forEach(([id, g]) => { m[id] = (m[id] || 0) + g * n; }); }); return m; }
+const xsCompText = (s) => s.comps.map(c => `${c[2]} ${c[1]}g`).join(" · ");
+const xsGiftText = (s) => s.gifts.map(([id, k]) => XS_GIFTS[id].name + (k > 1 ? ` × ${k}${XS_GIFTS[id].unit}` : "")).join(" + ");
+const xsStep = (s) => `<div class="xs-step"><button type="button" data-xs="${s.id}" data-d="-1" data-xd="${s.id}" aria-label="${s.name} 줄이기">−</button><b data-xq="${s.id}">0</b><button type="button" class="plus" data-xs="${s.id}" data-d="1" data-xp="${s.id}" aria-label="${s.name} 담기">+</button></div>`;
+const yukOk = () => { const y = prodOf(XS_YUK); return y && !y.off && y.status !== "품절" ? y : null; };
+function xsClean() {   // 기간이 끝났거나 구성 품목이 품절되면 담아 둔 세트를 뺌
+  const on = xsOn(), gone = [];
+  XS_SETS.forEach(s => { if (setQ[s.id] && (!on || !xsAvail(s))) { if (on) gone.push(s.name); delete setQ[s.id]; } });
+  if (!on) { const pop = document.querySelector(".ev-back.xsb"); if (pop) pop.remove(); }
+  if (gone.length) { $("#cart-note").textContent = `${gone.join(", ")} 세트는 구성 품목이 품절되어 담은 메뉴에서 뺐어요.`; $("#cart-note").classList.remove("hidden"); }
+}
+function xsBoxHtml() {
+  const gifts = xsGifts(setQ), y = yukOk();
+  return `<div class="xs-top"><div><small>12월 31일까지 연말 한정 기획전</small><b>청정한우 크리스마스 &amp; 연말 홈파티</b></div><button type="button" data-xsopen="1">자세히 보기</button></div>
+    <div>${XS_SETS.map(s => `<div class="xs-row" data-xc="${s.id}"><div class="xi"><div class="nm">${s.name} <span class="wt">${s.grams}g</span>${s.rec ? ' <span class="rc">메인 추천</span>' : ""}</div><div class="cp">${xsCompText(s)}</div><div class="gf">증정 · ${xsGiftText(s)}</div><div class="pr">${won(s.price)}</div><div class="xs-so">구성 품목 품절 · 지금은 담을 수 없어요</div></div>${xsStep(s)}</div>`).join("")}</div>
+    ${gifts.length ? `<div class="xs-gift0"><span>증정 · ${gifts.map(g => `${g.name} ${g.n}${g.unit}`).join(" · ")}</span><span>0원</span></div>` : ""}
+    ${xsCount() && y && !qty[XS_YUK] ? `<button type="button" class="xs-add" data-id="${XS_YUK}" data-d="1"><span><span class="rc">${G1_NAME}</span> 육회 함께 담기</span><b>+ ${amtLabel(y, 1)} ${won(y.price)}</b></button>` : ""}
+    <p class="xs-ft">전 세트 무료배송 · 12/25·1/1 휴무 → 12/24·12/31 대체 전달</p>`;
+}
+function xsDraw() {   // 메뉴 위 기획전 영역과 열려 있는 팝업의 수량·합계를 지금 담은 내용에 맞춤
+  const on = xsOn(), box = $("#xs-box"); box.classList.toggle("hidden", !on); if (!on) { box.innerHTML = ""; return; }
+  box.innerHTML = xsBoxHtml();
+  XS_SETS.forEach(s => { const q = setQ[s.id] || 0, ok = xsAvail(s);
+    document.querySelectorAll(`[data-xq="${s.id}"]`).forEach(e => { e.textContent = q ? q + "세트" : "0"; });
+    document.querySelectorAll(`[data-xd="${s.id}"]`).forEach(e => { e.disabled = !q; });
+    document.querySelectorAll(`[data-xp="${s.id}"]`).forEach(e => { e.disabled = !ok; });
+    document.querySelectorAll(`[data-xc="${s.id}"]`).forEach(e => { e.classList.toggle("soldx", !ok); }); });
+  const pop = document.querySelector(".ev-back.xsb"); if (!pop) return;
+  const y = yukOk(), yq = (y && qty[XS_YUK]) || 0, n = xsCount(), gifts = xsGifts(setQ);
+  pop.querySelectorAll("[data-yq]").forEach(e => { e.textContent = yq ? amtLabel(y, yq) : "0"; });
+  pop.querySelectorAll("[data-yd]").forEach(e => { e.disabled = !yq; });
+  pop.querySelector("#xs-cnt").textContent = `담은 세트 ${n}개` + (yq ? ` · 육회 ${amtLabel(y, yq)}` : "");
+  pop.querySelector("#xs-sum").textContent = won(xsSum() + (yq ? y.price * yq : 0));
+  pop.querySelector("#xs-gift").textContent = gifts.length ? `증정 ${gifts.map(g => `${g.name} ${g.n}${g.unit}`).join(" · ")} (0원)` : "";
+  pop.querySelector(".go").disabled = !n;
+}
+/* 팝업: 기획전 기간에 하루 한 번(같은 탭에서는 한 번). '자세히 보기'를 누르면 언제든 다시 열림 */
+function showXmas(force) {
+  if (!xsOn() || document.querySelector(".ev-back")) return;
+  if (!force) { if ($("#v-order").classList.contains("hidden")) return;
+    try { if (localStorage.getItem("cj_xs_hide") === ds(kst()) || sessionStorage.getItem("cj_xs_seen")) return; sessionStorage.setItem("cj_xs_seen", "1"); } catch (e) {} }
+  const y = yukOk(), d = document.createElement("div"); d.className = "ev-back xsb";
+  d.innerHTML = `<div class="ev xs" role="dialog" aria-label="청정한우 크리스마스 연말 홈파티 기획전">
+    <div class="ev-top"><button class="x" data-ev="close" aria-label="닫기">✕</button>
+      <div class="kick">청정한우 크리스마스 &amp; 연말 홈파티</div>
+      <h3>올 연말, 집에서<br><em>맛있는 한우 파티.</em></h3>
+      <p>12월 31일까지 연말 한정 기획전 · 전 세트 무료배송</p></div>
+    <div class="ev-body">
+      ${XS_SETS.map(s => `<div class="xs-card${s.rec ? " rec" : ""}" data-xc="${s.id}"><div class="xs-h"><b>${s.name}</b>${s.rec ? '<span class="rc">메인 추천</span>' : ""}<span class="wt">${s.grams}g</span></div>
+        ${s.comps.map(([id, g, nm]) => { const p = prodOf(id); return `<div class="xs-r">${hasPhoto(p) ? `<img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${nm}">` : ""}<span>${nm}</span><i>${g}g</i></div>`; }).join("")}
+        <div class="xs-chips">${s.gifts.map(([id, k]) => `<span class="g">증정 · ${XS_GIFTS[id].name}${k > 1 ? ` × ${k}${XS_GIFTS[id].unit}` : ""}</span>`).join("")}<span>무료배송</span></div>
+        <div class="xs-b"><span class="pr">${won(s.price)}</span>${xsStep(s)}</div><div class="xs-so">구성 품목 품절 · 지금은 담을 수 없어요</div></div>`).join("")}
+      ${y ? `<div class="xs-yuk"><div class="yt"><span class="rc">${G1_NAME}</span> 육회 함께 담기</div>
+        <div class="xs-r">${hasPhoto(y) ? `<img src="${photoSrc(y)}" data-pid="${PB(y).id}" alt="육회">` : ""}<span>${y.name}<small>100g ${won(y.per100)}</small></span>
+          <div class="xs-step"><button type="button" data-id="${XS_YUK}" data-d="-1" data-yd="1" aria-label="육회 줄이기">−</button><b data-yq="1">0</b><button type="button" class="plus" data-id="${XS_YUK}" data-d="1" aria-label="육회 담기">+</button></div></div></div>` : ""}
+      <div class="xs-info"><b class="t">연말 전달 안내</b>
+        <div><span>무료배송</span>전 세트 무료배송</div>
+        <div><span>기간</span>12월 31일까지 연말 한정 기획전</div>
+        <div><span>휴무</span>12/25·1/1 휴무 → 12/24·12/31 대체 전달</div>
+        <div><span>마감·전달</span>해당일 오전 11시 마감, 오후 4:30~5:30 무인택배함 전달</div></div>
+    </div>
+    <div class="ev-foot"><div class="xs-tot"><span id="xs-cnt"></span><b id="xs-sum"></b></div><p class="xs-gl" id="xs-gift"></p>
+      <button class="go" data-ev="go">세트 담고 주문 계속하기</button><button class="later" data-ev="hide">오늘은 그만 보기</button></div></div>`;
+  d.addEventListener("click", e => { const a = e.target.closest("[data-ev]"), act = a ? a.dataset.ev : (e.target === d ? "close" : ""); if (!act) return;
+    if (act === "hide") { try { localStorage.setItem("cj_xs_hide", ds(kst())); } catch (x) {} }
+    d.remove(); if (act === "go") $("#xs-box").scrollIntoView({ behavior:"smooth", block:"start" }); });
+  document.body.appendChild(d); xsDraw();
+}
+
 /* 상태 */
 let qty = {}; let sending = false; let LAST = null;
 /* 장바구니 유지: 담은 메뉴·입력한 내용을 이 폰에만 잠깐 저장 (주문 완료하면 지움, 24시간 지나면 버림) */
@@ -670,9 +815,10 @@ const CART_KEY = "cj_cart";
 function saveCart() {
   try {
     const q = {}; Object.keys(qty).forEach(k => { if (qty[k] > 0) q[k] = qty[k]; });
+    const xq = {}; XS_SETS.forEach(s => { if (setQ[s.id] > 0) xq[s.id] = setQ[s.id]; });
     const f = { name: $("#f-name").value, phone: $("#f-phone").value, unit: $("#f-unit").value, memo: $("#f-memo").value, notify: $("#f-notify").checked };
-    if (!Object.keys(q).length && !f.name && !f.phone && !f.unit && !f.memo && !f.notify) { localStorage.removeItem(CART_KEY); return; }
-    localStorage.setItem(CART_KEY, JSON.stringify({ t: Date.now(), qty: q, sel, way, f }));
+    if (!Object.keys(q).length && !Object.keys(xq).length && !f.name && !f.phone && !f.unit && !f.memo && !f.notify) { localStorage.removeItem(CART_KEY); return; }
+    localStorage.setItem(CART_KEY, JSON.stringify({ t: Date.now(), qty: q, sets: xq, sel, way, f }));
   } catch (e) {}
 }
 (function restoreCart() {
@@ -680,6 +826,7 @@ function saveCart() {
     const c = JSON.parse(localStorage.getItem(CART_KEY) || "null");
     if (!c || Date.now() - c.t > 24 * 3600e3) { localStorage.removeItem(CART_KEY); return; }
     Object.keys(c.qty || {}).forEach(id => { const p = PRODUCTS.find(x => x.id === id), n = Math.floor(Number(c.qty[id])); if (p && !p.off && n > 0) qty[id] = n; });
+    XS_SETS.forEach(s => { const n = Math.floor(Number((c.sets || {})[s.id])); if (n > 0) setQ[s.id] = n; });
     Object.keys(c.sel || {}).forEach(b => { if (VAR[b] && VAR[b].some(v => v[0] === c.sel[b])) sel[b] = c.sel[b]; });
     if (c.way === "ship" || c.way === "apt") way = c.way;
     const f = c.f || {}; $("#f-name").value = f.name || ""; $("#f-phone").value = f.phone || ""; $("#f-unit").value = f.unit || ""; $("#f-memo").value = f.memo || ""; $("#f-notify").checked = !!f.notify;
@@ -691,6 +838,7 @@ const left = () => Math.max(0, CONFIG.cap - Object.values(qty).reduce((a,b)=>a+b
 
 function render() {
   if (!sending) B = batch();   // 화면을 열어 둔 채 마감이 지나면 다음 회차로 자동으로 넘어감
+  xsClean();
   $("#b-label").textContent = `${pickupDay(B.cutoff)} 픽업 · ${B.closeText} 주문 마감까지`;
   $("#b-count").textContent = countdown(B.close);
   const totalQty = Object.values(qty).reduce((a,b)=>a+b,0);
@@ -719,16 +867,18 @@ function render() {
       </div>
     </div>`; }).join("");
   const items = PRODUCTS.filter(p => (qty[p.id]||0) > 0);
-  const goods = items.reduce((s,p) => s + p.price*qty[p.id] + (p.flat||0), 0);
+  const xN = xsCount();
+  const goods = items.reduce((s,p) => s + p.price*qty[p.id] + (p.flat||0), 0) + xsSum();
   const hasSise = items.some(p => !p.price);
-  const F = feeInfo(goods, hasSise, items.length);
+  const F = feeInfo(goods, hasSise, items.length + xN);
   const total = goods + F.amount;
-  $("#t-fee").textContent = items.length ? F.text : "";
-  $("#t-qty").textContent = `${items.length}개 품목`; $("#t-won").textContent = hasSise ? (total ? won(total) + " + 시세분" : "시세 · 주문 후 안내") : won(total);
+  $("#t-fee").textContent = items.length + xN ? F.text : "";
+  $("#t-qty").textContent = xN ? `세트 ${xN}개 · 일반 ${items.length}개 품목` : `${items.length}개 품목`; $("#t-won").textContent = hasSise ? (total ? won(total) + " + 시세분" : "시세 · 주문 후 안내") : won(total);
   const name = $("#f-name").value.trim(), phone = $("#f-phone").value.replace(/-/g,""), unit = $("#f-unit").value.trim();
-  const valid = items.length && name && /^01\d{8,9}$/.test(phone) && unit && !sending;
+  const valid = (items.length || xN) && name && /^01\d{8,9}$/.test(phone) && unit && !sending;
   $("#submit").disabled = !valid;
   $("#submit").textContent = sending ? "전송 중…" : `${B.label} 회차로 주문하기`;
+  xsDraw();
   if (!sending && $("#v-done").classList.contains("hidden")) saveCart();
 }
 document.addEventListener("click", async (e) => {
@@ -739,6 +889,9 @@ document.addEventListener("click", async (e) => {
     d.innerHTML = `<img src="${photoSrc(p)}" data-pid="${PB(p).id}" alt="${p.name}"><p>${p.name}${CAP_IDS.includes(p.id) ? ` · ${capOf(p.id).replace("<br>"," · ")}` : ""}<br><small style="font-weight:400">눌러서 닫기</small></p>`; d.addEventListener("click", () => d.remove()); document.body.appendChild(d); return; }
   const gh = e.target.closest("[data-g]"); if (gh) { const g = gh.dataset.g; OPEN_G.has(g) ? OPEN_G.delete(g) : OPEN_G.add(g); render(); return; }
   const vb = e.target.closest("[data-var]"); if (vb) { sel[vb.dataset.base] = vb.dataset.var; render(); return; }
+  const xb = e.target.closest("[data-xs]");
+  if (xb) { const s = xsSet(xb.dataset.xs), dd = Number(xb.dataset.d); if (!s || !xsOn() || (dd > 0 && !xsAvail(s))) return; setQ[s.id] = Math.max(0, (setQ[s.id] || 0) + dd); render(); return; }
+  if (e.target.closest("[data-xsopen]")) { showXmas(true); return; }
   const b = e.target.closest("[data-id]"); if (!b) return;
   const id = b.dataset.id, d = Number(b.dataset.d);
   const pp = PRODUCTS.find(x => x.id === id); if (pp.status === "품절") return;
@@ -751,9 +904,9 @@ $("#f-memo").addEventListener("input", saveCart); $("#f-notify").addEventListene
 $("#way").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.dataset.w === way) return; way = b.dataset.w; $("#f-unit").value = ""; drawWay(); render(); });
 setInterval(render, 30000);
 /* 메뉴판 반영: 처음 열 때 + 화면으로 돌아올 때(1분 이상 지났으면) */
-const syncCatalog = () => { loadCatalog(ok => { if (!ok) return; const gone = []; PRODUCTS.forEach(p => { if (p.status === "품절") { if (qty[p.id]) gone.push(p.name); delete qty[p.id]; } });
+const syncCatalog = () => { loadCatalog(ok => { if (!ok) { showXmas(); return; } const gone = []; PRODUCTS.forEach(p => { if (p.status === "품절") { if (qty[p.id]) gone.push(p.name); delete qty[p.id]; } });
     if (gone.length) { const t = gone.join(", "), c = t.charCodeAt(t.length - 1), jo = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? "은" : "는"; $("#cart-note").textContent = `${t}${jo} 품절되어 담은 메뉴에서 뺐어요.`; $("#cart-note").classList.remove("hidden"); }
-    render(); loadPhotos(); showEvent(); });
+    render(); loadPhotos(); showEvent(); showXmas(); });
   gviz("&sheet=Settings", rows => { const r = rows && rows.find(x => String(x[0]).trim() === "notice"); if (r) applyNotice(r[1]); const sh = rows && rows.find(x => String(x[0]).trim() === "ship"); applyShip(sh ? sh[1] : ""); }); };
 /* ── 박리다매 이벤트 팝업: 이벤트 고기(b39·b40)가 하나라도 판매 중일 때만, 하루에 한 번 ── */
 const EVENT_IDS = ["b39", "b40"];
@@ -801,10 +954,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && Da
 /* 주문 전송 */
 $("#submit").addEventListener("click", async () => {
   B = batch();   // 누르는 순간 기준으로 회차를 다시 계산 (마감이 지났으면 다음 회차)
-  const items = PRODUCTS.filter(p => (qty[p.id]||0) > 0).map(p => { const n = qty[p.id], g = n*unitOf(p).step;
-    const nm = p.name + (p.status === "예약" ? " [예약]" : "");
-    return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:p.price*n + (p.flat||0), line:`${nm} ${amtLabel(p,n)}` }; });
-  const F = feeInfo(items.reduce((s,i)=>s+i.amount,0), items.some(i => !i.price), items.length);
+  xsClean();
+  const xs = xsPicked(), inSet = xsInSet(setQ);   // 연말 세트: 세트 → 증정 → 고기(세트 구성분을 부위별로 합침) 순서
+  const items = [
+    ...xs.map(s => { const n = setQ[s.id]; return { id:s.id, name:XS_TAG + s.name, price:s.price, qty:n, grams:n, amount:s.price*n, line:`${XS_TAG}${s.name} ${n}세트`, qt:`${n}세트`, xs:"set" }; }),
+    ...xsGifts(setQ).map(g => ({ id:g.id, name:GF_TAG + g.name, price:0, qty:g.n, grams:g.n, amount:0, line:`${GF_TAG}${g.name} ${g.n}${g.unit}`, qt:`${g.n}${g.unit}`, xs:"gift" })),
+    ...PRODUCTS.filter(p => (qty[p.id]||0) > 0 || inSet[p.id]).map(p => { const n = qty[p.id] || 0, sg = inSet[p.id] || 0, g = n*unitOf(p).step + sg;
+      const nm = p.name + (p.status === "예약" ? " [예약]" : "");
+      const qt = !sg ? amtLabel(p,n) : n ? `${g.toLocaleString("ko-KR")}g (세트 ${sg.toLocaleString("ko-KR")}g 포함)` : `${sg.toLocaleString("ko-KR")}g (세트 구성)`;
+      return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt }; }),
+  ];
+  const F = feeInfo(items.reduce((s,i)=>s+i.amount,0), items.some(i => !i.xs && i.qty > 0 && !i.price), items.length);
   if (items.length) items.push({ id:"fee", name:"배달비", price:F.amount, qty:1, grams:0, amount:F.amount, line:`배달비 ${F.short}` });
   const o = {
     no: "CH" + Date.now().toString().slice(-6), batch: B.batch,
@@ -814,15 +974,16 @@ $("#submit").addEventListener("click", async () => {
   // 시트 1주문 1줄용: 품목 글자 / 포장 계산용 코드(품목코드:그램) / 고기 총 그램
   const meat = items.filter(i => i.id !== "fee");
   o.itemsText = meat.map(i => i.name).join("\n");                                   // 시트 F 품목 (한 줄에 하나씩)
-  o.qtyText = meat.map(i => amtLabel(PRODUCTS.find(p => p.id === i.id), i.qty)).join("\n");   // 시트 G 수량 (품목과 같은 순서)
+  o.qtyText = meat.map(i => i.qt).join("\n");   // 시트 G 수량 (품목과 같은 순서)
   o.pack = items.filter(i => i.id !== "fee").map(i => `${i.id}:${i.grams}`).join(",");
-  o.grams = items.filter(i => i.id !== "fee" && !unitOf(i).bottle).reduce((s,i) => s + i.grams, 0);   // 병(사골) 제외 고기 g
+  o.grams = items.filter(i => i.id !== "fee" && !i.xs && !unitOf(i).bottle).reduce((s,i) => s + i.grams, 0);   // 병(사골) 제외 고기 g
   sending = true; render(); $("#err").classList.add("hidden");
   try {
     await post(CONFIG.hook.order, o);
     $("#d-no").textContent = o.no; $("#d-sum").textContent = `${o.batch} 회차 · ${won(o.total)}`;
     $("#d-bankname").textContent = CONFIG.bankName; $("#d-acct").textContent = CONFIG.bankAccount; $("#d-holder").textContent = "예금주 " + CONFIG.bankHolder; $("#d-name").textContent = o.name;
     try { localStorage.removeItem(CART_KEY); } catch (x) {}
+    setQ = {};
     LAST = o; $("#d-paid").disabled = false; $("#d-paid-ok").classList.add("hidden"); $("#d-pickup").textContent = "'내 주문 확인'에서 이름과 전화번호로 주문 상태를 볼 수 있어요.";
     $("#v-order").classList.add("hidden"); $("#v-done").classList.remove("hidden"); showPickup(); window.scrollTo(0, 0);
   } catch (e) {
@@ -838,7 +999,7 @@ $("#d-paid").addEventListener("click", async () => {
   try { await post(CONFIG.hook.paid, { no: LAST.no, name: LAST.name, unit: LAST.unit, total: LAST.total, depositor: LAST.name }); $("#d-paid-ok").classList.remove("hidden"); showPickup(); }
   catch { alert("알림 전송이 안 됐어요. 다시 눌러주세요."); $("#d-paid").disabled = false; }
 });
-$("#again").addEventListener("click", () => { qty = {}; $("#f-notify").checked = false; ["#f-name","#f-phone","#f-unit","#f-memo"].forEach(s => $(s).value = ""); $("#v-done").classList.add("hidden"); $("#v-order").classList.remove("hidden"); render(); });
+$("#again").addEventListener("click", () => { qty = {}; setQ = {}; $("#f-notify").checked = false; ["#f-name","#f-phone","#f-unit","#f-memo"].forEach(s => $(s).value = ""); $("#v-done").classList.add("hidden"); $("#v-order").classList.remove("hidden"); render(); });
 
 /* 탭 */
 document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
@@ -902,7 +1063,7 @@ function drawOrders() {
       <div class="card" style="margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">${esc(o.no)}</b><span class="st ${o.status==="입금"?"paid":o.status==="전달"?"done":""}">${STATUS[o.status]}</span></div>
         <div style="font-size:14px;margin-top:6px">${b ? (shipUnit(o.unit) ? `택배 발송 <b>${dayLabel(b)}</b> · 발송하면 송장번호를 문자로 알려드려요` : `받는 날 <b>${dayLabel(b)}</b> ${CONFIG.pickup.time} · ${o.unit ? lockerOf(o.unit) : CONFIG.pickup.place}`) : ""}</div>
-        <div style="font-size:14px;margin-top:4px">${o.items.filter(i => !i.startsWith("배달비")).join(", ")}</div>
+        <div style="font-size:14px;margin-top:4px">${itemsHtml(o.items.filter(i => !i.startsWith("배달비")))}</div>
         <div style="font-weight:900;margin-top:6px">${won(o.total)}</div>
         ${o.status === "접수" ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><div style="font-weight:800;font-size:13px;color:var(--r)">아직 입금 확인 전이에요. 아래 계좌로 입금해 주세요.</div>${acctHtml()}</div>` : ""}
         ${can ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">${done.includes(o.no) ? `<span style="font-size:13px;font-weight:800;color:var(--g)">후기 남겨주셔서 감사해요</span>` : `<button type="button" class="mini go" data-rv="${esc(o.no)}">후기 쓰기</button>`}</div>` : ""}
@@ -1060,12 +1221,19 @@ function expandRows(rows) {
     const pack = String(x.pack || "").trim();
     if (!pack) { out.push(x); return; }            // 예전 형식(품목별 1줄)은 그대로
     const parts = pack.split(",").map(t => t.split(":")).filter(t => t[0]);
-    parts.forEach(([id, g], i) => {
+    // 연말 세트: s1~s3 뒤 숫자가 세트 수. 구성 품목·증정품은 세트 수에서 다시 계산하므로 세트 수만 바꾸면 같이 바뀜
+    const sq = {}; parts.forEach(([id, g]) => { if (xsSet(id)) sq[id] = (sq[id] || 0) + (Number(g) || 0); });
+    const inSet = xsInSet(sq); let first = true;
+    parts.forEach(([id, g]) => {
+      const i = first ? 0 : 1; first = false;
+      if (xsSet(id)) { out.push({ ...x, item: XS_TAG + xsSet(id).name, qty: Number(g) || 0, amount: i === 0 ? Number(x.amount || 0) : 0, xs: "set", sid: id }); return; }
+      if (XS_GIFTS[id]) return;
       const p = PRODUCTS.find(q => q.id === id);
       let nm = p ? p.name : id;
       if (id === "b09") { const n = Number(g) || 0, per = n % 240 === 0 ? 120 : n % 280 === 0 ? 140 : 180; g = n / per * 120; if (per !== 120) nm = `팩 국거리 (한 팩 ${per}g)`; }   // 팩 수로 맞춤. 예전 140g 주문은 이름에 140g 유지
-      out.push({ ...x, item: nm, qty: Number(g) || 0, amount: i === 0 ? Number(x.amount || 0) : 0 });
+      out.push({ ...x, item: nm, qty: Number(g) || 0, amount: i === 0 ? Number(x.amount || 0) : 0, setQty: Math.min(inSet[id] || 0, Number(g) || 0) });
     });
+    xsGifts(sq).forEach(g => out.push({ ...x, item: GF_TAG + g.name, qty: g.n, amount: 0, xs: "gift" }));
     if (!parts.length) out.push(x);
   });
   return out;
@@ -1073,7 +1241,10 @@ function expandRows(rows) {
 function groupOrders(rows) {
   const g = {};
   rows.forEach(x => { (g[x.no] ||= { no:x.no, name:x.name, unit:normUnit(x.unit), phone:x.phone, memo:x.memo, items:[], total:0, statuses:[] });
-    g[x.no].items.push(`${x.item} ${fmtAmt(x.item, x.qty)}`); (g[x.no].lines ||= []).push({ item: x.item, qty: Number(x.qty) || 0 }); g[x.no].total += Number(x.amount||0); g[x.no].statuses.push(x.status); });
+    const own = (Number(x.qty) || 0) - (x.setQty || 0);   // 세트 구성분을 뺀, 따로 담은 양
+    if (x.xs === "set") g[x.no].items.push(`${x.item} ${x.qty}세트 (${xsCompText(xsSet(x.sid))})`);
+    else if (!x.setQty || own > 0) g[x.no].items.push(`${x.item} ${fmtAmt(x.item, x.setQty ? own : x.qty)}`);
+    if (x.xs || !x.setQty || own > 0) (g[x.no].lines ||= []).push({ item: x.item, qty: x.setQty ? own : Number(x.qty) || 0, xs: x.xs, sid: x.sid }); g[x.no].total += Number(x.amount||0); g[x.no].statuses.push(x.status); });
   return Object.values(g).map(o => ({ ...o, status: o.statuses.every(s=>s==="전달") ? "전달" : o.statuses.some(s=>s==="입금"||s==="전달") ? "입금" : "접수" }));
 }
 function packingText() {
@@ -1083,7 +1254,7 @@ function packingText() {
   const all = groupOrders(A).sort(byRoute);
   const line = (o) => `${o.unit} ${o.name} (${o.items.filter(i => !i.startsWith("배달비")).join(", ")})${memoOf(o.memo) ? " *" + memoOf(o.memo) : ""}`;
   const paidO = all.filter(o => o.status !== "접수"), waitO = all.filter(o => o.status === "접수");
-  return `[청정한우 사다드림 ${day} 픽업]\n\n▶ 포장 리스트 (입금 확인 ${paidO.length}건)\n${sum(paidRows)}`
+  return `[청정한우 사다드림 ${day} 픽업]\n\n▶ 포장 리스트 (입금 확인 ${paidO.length}건)\n${sum(paidRows)}` + (paidRows.some(x => x.xs) ? "\n※ 부위별 중량은 연말 세트 구성분 포함" : "")
     + (waitO.length ? `\n\n▶ 입금 대기 ${waitO.length}건 (참고)\n${sum(waitRows)}` : "")
     + `\n\n▶ 전달 순서\n` + (paidO.map(line).join("\n") || "- 입금 확인된 주문 없음")
     + (waitO.length ? `\n\n▶ 입금 대기 주문\n` + waitO.map(line).join("\n") : "");
@@ -1100,7 +1271,7 @@ function smsText(kind, o) {
     if (kind === "paid") return `[청정한우 사다드림] ${o.name}님, 입금 확인됐어요.\n\n발송: ${dayLabel($("#a-batch").value)} 택배 발송\n받는 곳: ${addr}\n\n발송하면 송장번호 알려드릴게요. 주문 감사합니다😍`;
     return `[청정한우 사다드림] ${o.name}님, 오늘 택배로 발송했어요.\n\n송장번호: \n\n신선식품이라 받으시면 바로 냉장 보관해 주세요!`; }
   if (kind === "paid") return `[청정한우 사다드림] ${o.name}님, 입금 확인됐어요.\n\n픽업: ${dayLabel($("#a-batch").value)} ${P.smsTime || P.time}\n장소: ${lockerOf(o.unit)}\n\n\n무인 택배함 세대 비밀번호는 생활지원센터로 문의해주세요.\n택배함 위치는 픽업 때 말씀드릴게요.\n\n주문 감사합니다😍`;
-  const its = (o.items || []).join(" "), raw = /육회|육사시미/.test(its), beefGrill = PRODUCTS.filter(p => /^한우/.test(p.group) && /구이용|1등급/.test(p.group)).map(p => p.name.replace(/\s*\(한정수량\)/, "")), grill = (o.items || []).some(i => beefGrill.some(n => String(i).trim().startsWith(n)));
+  const its = (o.items || []).join(" "), raw = /육회|육사시미/.test(its), beefGrill = PRODUCTS.filter(p => /^한우/.test(p.group) && /구이용|1등급/.test(p.group)).map(p => p.name.replace(/\s*\(한정수량\)/, "")), grill = (o.items || []).some(i => beefGrill.some(n => String(i).trim().startsWith(n))) || (o.lines || []).some(l => l.xs === "set");
   return `[청정한우 사다드림] ${o.name}님, 지금 ${lockerOf(o.unit)}에 넣었어요.\n\n택배함에서 세대 비밀번호를 누르고 찾아가세요. 신선식품이라 최대한 빨리 꺼내 주세요!`
     + (raw ? `\n\n육회·육사시미는 꺼내시면 바로 냉장 보관해 주세요.` : "")
     + (grill ? `\n\n한우는 80%만 구워 드시면 육즙이 터지면서 더 맛있게 드실 수 있어요.` : "")
@@ -1116,7 +1287,7 @@ const reviewOn = () => ds(kst()) <= RV_END;
 function byeLine(o) {
   const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").trim();
   const amt = (l) => { const p = PRODUCTS.find(q => q.name === l.item) || PRODUCTS.find(q => clean(q.name) === clean(l.item)); if (!p) return 0; return p.geun ? p.geun * l.qty / 600 : (p.price || 0) * l.qty / unitOf(p).step; };
-  const m = {}; (o.lines || []).forEach(l => { const n = clean(l.item); if (!n || n === "배달비") return; m[n] = (m[n] || 0) + amt(l); });
+  const m = {}; (o.lines || []).forEach(l => { if (l.xs === "gift") return; if (l.xs === "set") { const s = xsSet(l.sid); m[s.name] = (m[s.name] || 0) + s.price * l.qty; return; } const n = clean(l.item); if (!n || n === "배달비") return; m[n] = (m[n] || 0) + amt(l); });
   const names = Object.keys(m); if (!names.length) return "";
   const top = names.slice().sort((x, y) => m[y] - m[x])[0];
   const what = names.length <= 2 ? names.join(", ") : `${top} 외 ${names.length - 1}가지`;
@@ -1137,14 +1308,14 @@ function renderAdmin() {
   const agg = {}; A.filter(x=>x.status!=="접수" && x.item!=="배달비").forEach(x => agg[x.item]=(agg[x.item]||0)+Number(x.qty||0));
   $("#a-summary").classList.remove("hidden");
   $("#a-summary").innerHTML = `<small>접수 ${orders.length}건 · 입금확인 ${paid.length}건 · 매출 ${won(paid.reduce((s,o)=>s+o.total,0))}</small>
-    <div style="font-weight:900;margin-top:6px">${Object.entries(agg).map(([k,v])=>`${k} <b>${fmtAmt(k, v)}</b>`).join("<br>") || "입금확인된 주문 없음"}</div>`;
+    <div style="font-weight:900;margin-top:6px">${Object.entries(agg).map(([k,v])=>`${k} <b>${fmtAmt(k, v)}</b>`).join("<br>") || "입금확인된 주문 없음"}</div>${Object.keys(agg).some(isXsLine) ? `<p class="note" style="margin:6px 0 0">부위별 중량에는 연말 세트 구성분이 들어 있어요.</p>` : ""}`;
   $("#a-copy").classList.toggle("hidden", !A.length);
   renderRoute(); renderRe(); renderStats();
   $("#a-list").innerHTML = orders.length ? orders.map(o => `
     <div class="order">
       <div class="top"><div>
         <div class="who">${o.unit} ${o.name} ${custTag(o)} <span class="ph">${o.no}</span></div>
-        <div class="sub">${o.items.join(", ")} · <b>${won(o.total)}</b></div>
+        <div class="sub">${itemsHtml(o.items)} · <b>${won(o.total)}</b></div>
         ${memoOf(o.memo) ? `<div class="memo">* ${memoOf(o.memo)}</div>` : ""}
         <div class="ph">${telOf(o.phone)}</div>
       </div><span class="st ${o.status==="입금"?"paid":o.status==="전달"?"done":""}">${STATUS[o.status]}</span></div>
@@ -1200,7 +1371,7 @@ function reList() {
     if (!rows.some(x => String(x.memo || "").includes(AGREE)) || off.includes(tel)) return null; agreed++;
     if (rows.some(x => x.batch === cur)) return null;
     const past = rows.filter(x => x.batch && x.batch < cur && stNorm(x.status) !== "접수").sort((a, b) => b.batch.localeCompare(a.batch)); if (!past.length) return null;
-    const names = []; expandRows(past.filter(x => x.batch === past[0].batch)).forEach(x => { const n = String(x.item || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\(.*?\)\s*$/, ""); if (n && n !== "배달비" && !names.includes(n)) names.push(n); });
+    const names = []; expandRows(past.filter(x => x.batch === past[0].batch)).forEach(x => { const n = String(x.item || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\(.*?\)\s*$/, ""); if (x.xs === "gift") return; const n1 = x.xs === "set" ? xsSet(x.sid).name : n; if (n1 && n1 !== "배달비" && !names.includes(n1)) names.push(n1); });
     return { tel, name: past[0].name, unit: normUnit(past[0].unit), last: past[0].batch, times: new Set(past.map(x => x.batch)).size, names };
   }).filter(Boolean).sort((a, b) => b.last.localeCompare(a.last));
   const noAgree = Object.entries(by).filter(([tel, rows]) => !rows.some(x => String(x.memo || "").includes(AGREE))).length;
