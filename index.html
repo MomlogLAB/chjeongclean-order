@@ -807,7 +807,7 @@ $("#submit").addEventListener("click", async () => {
   if (items.length) items.push({ id:"fee", name:"배달비", price:F.amount, qty:1, grams:0, amount:F.amount, line:`배달비 ${F.short}` });
   const o = {
     no: "CH" + Date.now().toString().slice(-6), batch: B.batch,
-    name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: (isShip() ? "[택배] " : "") + $("#f-unit").value.trim(), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "") + (srcForOrder() ? " " + SRC_TAG(srcForOrder()) : "")).trim(),
+    name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: isShip() ? "[택배] " + $("#f-unit").value.trim() : normUnit($("#f-unit").value), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "") + (srcForOrder() ? " " + SRC_TAG(srcForOrder()) : "")).trim(),
     items, total: items.reduce((s,i)=>s+i.amount,0), status:"접수", at: kst().toISOString(),
   };
   // 시트 1주문 1줄용: 품목 글자 / 포장 계산용 코드(품목코드:그램) / 고기 총 그램
@@ -859,7 +859,10 @@ const maskName = (n) => { const t = String(n || "").replace(/\s/g, ""); return (
 const dongMask = (unit) => {   // 동은 첫 숫자와 끝 숫자만 남김: 109동 → 1*9동, 113동 → 1*3동. 호수는 내보내지 않음
   const d = dongOf(unit).replace("동", ""); if (!d) return ""; return d[0] + "*".repeat(Math.max(1, d.length - 2)) + (d.length > 2 ? d[d.length - 1] : "") + "동"; };
 const whoOf = (name, unit) => (dongMask(unit) ? dongMask(unit) + " " : "") + maskName(name);
-const dongOf = (unit) => { const u = String(unit || "").trim(), m = u.match(/(\d{2,4})\s*동/) || u.match(/^(\d{3,4})\s*[-–\s]/); return m ? m[1] + "동" : ""; };
+/* 동호수 맞추기: 101.904 / 101-904 / 101 904 / 101동904 처럼 적어도 "101동 904호"로 통일. 택배 주소나 못 알아보는 글은 그대로 둠 */
+const normUnit = (unit) => { const u = String(unit || "").trim(); if (u.startsWith("[택배]")) return u;
+  const m = u.match(/^(\d{3})\s*(?:동\s*[.\-–·,\/]?\s*|[.\-–·,\/\s]\s*)(\d{3,4})\s*호?$/); return m ? `${m[1]}동 ${m[2]}호` : u; };
+const dongOf = (unit0) => { const unit = normUnit(unit0); const u = String(unit || "").trim(), m = u.match(/(\d{2,4})\s*동/) || u.match(/^(\d{3,4})\s*[-–\s]/); return m ? m[1] + "동" : ""; };
 // 사진: 긴 변 1440px JPEG 로 줄여서 저장 (스마트스토어 상세 폭 860px 보다 크게), 목록용 작은 사진 따로
 async function rvImage(file) {
   const url = URL.createObjectURL(file);
@@ -1068,7 +1071,7 @@ function expandRows(rows) {
 }
 function groupOrders(rows) {
   const g = {};
-  rows.forEach(x => { (g[x.no] ||= { no:x.no, name:x.name, unit:x.unit, phone:x.phone, memo:x.memo, items:[], total:0, statuses:[] });
+  rows.forEach(x => { (g[x.no] ||= { no:x.no, name:x.name, unit:normUnit(x.unit), phone:x.phone, memo:x.memo, items:[], total:0, statuses:[] });
     g[x.no].items.push(`${x.item} ${fmtAmt(x.item, x.qty)}`); (g[x.no].lines ||= []).push({ item: x.item, qty: Number(x.qty) || 0 }); g[x.no].total += Number(x.amount||0); g[x.no].statuses.push(x.status); });
   return Object.values(g).map(o => ({ ...o, status: o.statuses.every(s=>s==="전달") ? "전달" : o.statuses.some(s=>s==="입금"||s==="전달") ? "입금" : "접수" }));
 }
@@ -1197,7 +1200,7 @@ function reList() {
     if (rows.some(x => x.batch === cur)) return null;
     const past = rows.filter(x => x.batch && x.batch < cur && stNorm(x.status) !== "접수").sort((a, b) => b.batch.localeCompare(a.batch)); if (!past.length) return null;
     const names = []; expandRows(past.filter(x => x.batch === past[0].batch)).forEach(x => { const n = String(x.item || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\(.*?\)\s*$/, ""); if (n && n !== "배달비" && !names.includes(n)) names.push(n); });
-    return { tel, name: past[0].name, unit: past[0].unit, last: past[0].batch, times: new Set(past.map(x => x.batch)).size, names };
+    return { tel, name: past[0].name, unit: normUnit(past[0].unit), last: past[0].batch, times: new Set(past.map(x => x.batch)).size, names };
   }).filter(Boolean).sort((a, b) => b.last.localeCompare(a.last));
   const noAgree = Object.entries(by).filter(([tel, rows]) => !rows.some(x => String(x.memo || "").includes(AGREE))).length;
   return { list, agreed, noAgree };
@@ -1242,7 +1245,7 @@ async function loadRvAdmin() {
     const [a, b] = await Promise.all([ rvApi("db", "GET", "/values:batchGet?ranges=Reviews!A2:I500&ranges=ReviewPhotos!A2:A500"), rvApi("menu", "GET", "/values:batchGet?ranges=Reviews!A2:A500&ranges=ReviewPhotos!A2:A500") ]);
     const v = (j, i) => (j && j.valueRanges && j.valueRanges[i] && j.valueRanges[i].values) || [];
     if (!a || !a.valueRanges || !b || !b.valueRanges) throw new Error("load");
-    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: c[3] || "", stars: starNum(c[4]), text: String(c[5] || ""), at: String(c[6] || ""), photo: Number(c[7]) || 0, gift: String(c[8] || "") })).filter(r => r.rid),
+    RVA = { rows: v(a, 0).map((c, i) => ({ row: i + 2, rid: String(c[0] || "").trim(), no: c[1] || "", name: c[2] || "", unit: normUnit(c[3] || ""), stars: starNum(c[4]), text: String(c[5] || ""), at: String(c[6] || ""), photo: Number(c[7]) || 0, gift: String(c[8] || "") })).filter(r => r.rid),
       ph: v(a, 1).map(c => String(c[0] || "").trim()), pub: v(b, 0).map(c => String(c[0] || "").trim()), pubPh: v(b, 1).map(c => String(c[0] || "").trim()) };
     renderRvAdmin();
   } catch (e) { el.innerHTML = `<h3>후기 관리</h3><p class="note" style="margin:0">후기를 불러오지 못했어요. [불러오기]를 다시 눌러 주세요.</p>`; }
