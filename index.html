@@ -974,7 +974,7 @@ $("#submit").addEventListener("click", async () => {
     ...PRODUCTS.filter(p => (qty[p.id]||0) > 0 || inSet[p.id]).map(p => { const n = qty[p.id] || 0, sg = inSet[p.id] || 0, g = n*unitOf(p).step + sg;
       const nm = p.name + (p.status === "예약" ? " [예약]" : "");
       const qt = !sg ? amtLabel(p,n) : n ? `${g.toLocaleString("ko-KR")}g (세트 ${sg.toLocaleString("ko-KR")}g 포함)` : `${sg.toLocaleString("ko-KR")}g (세트 구성)`;
-      return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt }; }),
+      return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt, ext: n ? `${nm} ${amtLabel(p,n)}` : "" }; }),
   ];
   const F = feeInfo(items.reduce((s,i)=>s+i.amount,0), items.some(i => !i.xs && i.qty > 0 && !i.price), items.length);
   if (items.length) items.push({ id:"fee", name:"배달비", price:F.amount, qty:1, grams:0, amount:F.amount, line:`배달비 ${F.short}` });
@@ -983,6 +983,11 @@ $("#submit").addEventListener("click", async () => {
     name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: isShip() ? "[택배] " + $("#f-unit").value.trim() : normUnit($("#f-unit").value), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "") + (srcForOrder() ? " " + SRC_TAG(srcForOrder()) : "")).trim(),
     items, total: items.reduce((s,i)=>s+i.amount,0), status:"접수", at: kst().toISOString(),
   };
+  // 주문 알림 메일용 품목 글: 세트가 있으면 세트 → 증정 → 추가로 담은 것만(세트 구성 고기는 다시 적지 않음) 순서로 줄을 나눔
+  if (xs.length) { const ex = items.filter(i => i.ext).map(i => i.ext), fee = items.find(i => i.id === "fee");
+    o.mailText = ["", "홈파티 세트: " + items.filter(i => i.xs === "set").map(i => i.line.replace(XS_TAG, "")).join(", "),
+      "증정: " + items.filter(i => i.xs === "gift").map(i => i.line.replace(GF_TAG, "")).join(", "),
+      "추가 주문: " + (ex.length ? ex.join(", ") : "없음"), fee ? fee.line : ""].filter((t, i) => !i || t).join("<br>· "); }
   // 시트 1주문 1줄용: 품목 글자 / 포장 계산용 코드(품목코드:그램) / 고기 총 그램
   const meat = items.filter(i => i.id !== "fee");
   o.itemsText = meat.map(i => i.name).join("\n");                                   // 시트 F 품목 (한 줄에 하나씩)
