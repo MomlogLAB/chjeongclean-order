@@ -983,11 +983,11 @@ $("#submit").addEventListener("click", async () => {
     name: $("#f-name").value.trim(), phone: $("#f-phone").value.replace(/-/g,""), unit: isShip() ? "[택배] " + $("#f-unit").value.trim() : normUnit($("#f-unit").value), memo: ($("#f-memo").value.trim() + ($("#f-notify").checked ? " " + AGREE : "") + (srcForOrder() ? " " + SRC_TAG(srcForOrder()) : "")).trim(),
     items, total: items.reduce((s,i)=>s+i.amount,0), status:"접수", at: kst().toISOString(),
   };
-  // 주문 알림 메일용 품목 글: 한 줄에 하나씩. 세트는 "이름 n세트(구성 고기)" 한 줄, 그다음 [증정], 그다음 따로 담은 것. 세트 구성 고기는 다시 적지 않음. 배달비는 받을 때만 마지막 줄
+  // 주문 알림 메일용 품목 글: 한 줄에 하나씩. 세트는 "이름 n세트(구성 고기)" 한 줄, 그다음 [증정], 그다음 따로 담은 것. 세트 구성 고기는 다시 적지 않음. 배달비는 무료일 때도 마지막 줄에 적음
   { const g = (v) => v.toLocaleString("ko-KR") + "g", fee = items.find(i => i.id === "fee");
     const setLines = xs.map(s => { const n = setQ[s.id], m = {}; s.comps.forEach(([id, gr]) => { m[id] = (m[id] || 0) + gr * n; });
       return `${s.name} ${n}세트(${PRODUCTS.filter(p => m[p.id]).map(p => `${p.name} ${g(m[p.id])}`).join(", ")})`; });
-    o.mailText = ["", ...setLines, ...items.filter(i => i.xs === "gift").map(i => i.line), ...items.filter(i => i.ext).map(i => i.ext), fee && fee.amount ? fee.line : ""].filter((t, i) => !i || t).join("<br>"); }
+    o.mailText = ["", ...setLines, ...items.filter(i => i.xs === "gift").map(i => i.line), ...items.filter(i => i.ext).map(i => i.ext), fee ? fee.line : ""].filter((t, i) => !i || t).join("<br>"); }
   // 시트 1주문 1줄용: 품목 글자 / 포장 계산용 코드(품목코드:그램) / 고기 총 그램
   const meat = items.filter(i => i.id !== "fee");
   o.itemsText = meat.map(i => i.name).join("\n");                                   // 시트 F 품목 (한 줄에 하나씩)
