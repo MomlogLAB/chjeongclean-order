@@ -639,9 +639,9 @@ function moveNote() {   // 바뀌는 전달일은 그 전 주 월요일부터 �
   Object.keys(MOVE_DAYS).forEach(k => { const [y,m,d] = k.split("-").map(Number), off = new Date(y, m-1, d), from = new Date(y, m-1, d - 7); from.setDate(from.getDate() - ((from.getDay() + 6) % 7));   // 쉬는 날 전 주 월요일부터 알림
     if (now < from || now - off > 86400000) return;
     const t = MOVE_DAYS[k], W = "일월화수목금토";
-    if (t) { const [ty,tm,td] = t.split("-").map(Number), to = new Date(ty, tm-1, td); out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요. 그 주는 ${tm}/${td}(${W[to.getDay()]})에 전달해요.`); }
+    if (t) { const [ty,tm,td] = t.split("-").map(Number), to = new Date(ty, tm-1, td); out.push(`${tm}/${td}(${W[to.getDay()]}) 전달`); }
     else out.push(`${m}/${d}(${W[off.getDay()]})은 쉬어요.`); });
-  return out.join(" ");
+  return out.join(", ");
 }
 function batch() {   // 회차 = 픽업일. 픽업 요일(월·금) 11시 마감, 지나면 다음 픽업 요일로
   const now = kst(); const c = new Date(now); c.setHours(11,0,0,0);
