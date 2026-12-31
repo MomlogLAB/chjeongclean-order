@@ -974,9 +974,9 @@ $("#submit").addEventListener("click", async () => {
     ...xs.map(s => { const n = setQ[s.id]; return { id:s.id, name:XS_TAG + s.name, price:s.price, qty:n, grams:n, amount:s.price*n, line:`${XS_TAG}${s.name} ${n}세트`, qt:`${n}세트`, xs:"set" }; }),
     ...xsGifts(setQ).map(g => ({ id:g.id, name:GF_TAG + g.name, price:0, qty:g.n, grams:g.n, amount:0, line:`${GF_TAG}${g.name} ${g.n}${g.unit}`, qt:`${g.n}${g.unit}`, xs:"gift" })),
     ...PRODUCTS.filter(p => (qty[p.id]||0) > 0 || inSet[p.id]).map(p => { const n = qty[p.id] || 0, sg = inSet[p.id] || 0, g = n*unitOf(p).step + sg;
-      const nm = useName(p) + (p.status === "예약" ? " [예약]" : "");
+      const rs = p.status === "예약" ? " [예약]" : "", nm = useName(p) + rs, sheetNm = p.name + rs;   // 메일에는 "목살 구이용", 시트에는 예전과 같은 "목살"로 적어 집계에서 같은 품목으로 잡힘
       const qt = !sg ? amtLabel(p,n) : n ? `${g.toLocaleString("ko-KR")}g (세트 ${sg.toLocaleString("ko-KR")}g 포함)` : `${sg.toLocaleString("ko-KR")}g (세트 구성)`;
-      return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt, ext: n ? `${nm} ${amtLabel(p,n)}` : "" }; }),
+      return { id:p.id, name:sheetNm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt, ext: n ? `${nm} ${amtLabel(p,n)}` : "" }; }),
   ];
   const F = feeInfo(items.reduce((s,i)=>s+i.amount,0), items.some(i => !i.xs && i.qty > 0 && !i.price), items.length);
   if (items.length) items.push({ id:"fee", name:"배달비", price:F.amount, qty:1, grams:0, amount:F.amount, line:`배달비 ${F.short}` });
