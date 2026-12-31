@@ -491,6 +491,8 @@ USE_IDS.forEach(id => { const i = PRODUCTS.findIndex(p => p.id === id); if (i < 
   b.use = "구이용"; b.label = b.name;
   const m = b.name.match(/^(.*?)(\s*\(.*\))?$/);
   PRODUCTS.splice(i + 1, 0, { ...b, id: id + "s", src: id, use: "수육·보쌈용", label: b.name, name: `${m[1]} 수육·보쌈용${m[2] || ""}` }); });
+/* 주문서·메일·관리자 화면에 적는 이름: 구이용/수육용으로 나뉘는 품목은 기본(구이용)일 때도 "목살 구이용"처럼 용도를 붙임 */
+const useName = (p) => { if (!p || p.src || p.use !== "구이용") return p ? p.name : ""; const m = p.name.match(/^(.*?)(\s*\(.*\))?$/); return `${m[1]} 구이용${m[2] || ""}`; };
 /* ── 메뉴 정리: 육회 통합 · 한 줄에서 고르기 · 묶음 순서 ──
    group 값은 그대로 둔다 (문자 안내·지난 주문 표시에서 씀). 화면에 보이는 묶음만 dg 로 따로 정한다. */
 const G_YUK = "한우 1+/1++ · 육회·육사시미", G_EV = "한우 1등급 · 박리다매 이벤트 (이번 경매 물량 한정)", G_WITH = "디방 구이 인기 TOP 3";
@@ -972,7 +974,7 @@ $("#submit").addEventListener("click", async () => {
     ...xs.map(s => { const n = setQ[s.id]; return { id:s.id, name:XS_TAG + s.name, price:s.price, qty:n, grams:n, amount:s.price*n, line:`${XS_TAG}${s.name} ${n}세트`, qt:`${n}세트`, xs:"set" }; }),
     ...xsGifts(setQ).map(g => ({ id:g.id, name:GF_TAG + g.name, price:0, qty:g.n, grams:g.n, amount:0, line:`${GF_TAG}${g.name} ${g.n}${g.unit}`, qt:`${g.n}${g.unit}`, xs:"gift" })),
     ...PRODUCTS.filter(p => (qty[p.id]||0) > 0 || inSet[p.id]).map(p => { const n = qty[p.id] || 0, sg = inSet[p.id] || 0, g = n*unitOf(p).step + sg;
-      const nm = p.name + (p.status === "예약" ? " [예약]" : "");
+      const nm = useName(p) + (p.status === "예약" ? " [예약]" : "");
       const qt = !sg ? amtLabel(p,n) : n ? `${g.toLocaleString("ko-KR")}g (세트 ${sg.toLocaleString("ko-KR")}g 포함)` : `${sg.toLocaleString("ko-KR")}g (세트 구성)`;
       return { id:p.id, name:nm, price:p.price, qty:n, grams:g, amount:n ? p.price*n + (p.flat||0) : 0, line:`${nm} ${qt}`, qt, ext: n ? `${nm} ${amtLabel(p,n)}` : "" }; }),
   ];
@@ -1253,7 +1255,7 @@ function expandRows(rows) {
       if (xsSet(id)) { out.push({ ...x, item: XS_TAG + xsSet(id).name, qty: Number(g) || 0, amount: i === 0 ? Number(x.amount || 0) : 0, xs: "set", sid: id }); return; }
       if (XS_GIFTS[id]) return;
       const p = PRODUCTS.find(q => q.id === id);
-      let nm = p ? p.name : id;
+      let nm = p ? useName(p) : id;
       if (id === "b09") { const n = Number(g) || 0, per = n % 240 === 0 ? 120 : n % 280 === 0 ? 140 : 180; g = n / per * 120; if (per !== 120) nm = `팩 국거리 (한 팩 ${per}g)`; }   // 팩 수로 맞춤. 예전 140g 주문은 이름에 140g 유지
       out.push({ ...x, item: nm, qty: Number(g) || 0, amount: i === 0 ? Number(x.amount || 0) : 0, setQty: Math.min(inSet[id] || 0, Number(g) || 0) });
     });
@@ -1309,7 +1311,7 @@ const RV_END = "2026-12-24";   // 리뷰 이벤트(후기 → 떡갈비) 마지�
 const reviewOn = () => ds(kst()) <= RV_END;
 /* 문자 맨 끝 인사: "(메뉴)와 함께 좋은 주말 보내세요!" — 메뉴 2개까지는 전부, 3개부터는 금액이 가장 큰 메뉴 + 외 N가지 */
 function byeLine(o) {
-  const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").trim();
+  const clean = (t) => String(t || "").split("\n")[0].replace(/\s*\[예약\]/, "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s*[\d.]+\s*(kg|g|L|ml)$/i, "").replace(/\s*구이용$/, "").trim();
   const amt = (l) => { const p = PRODUCTS.find(q => q.name === l.item) || PRODUCTS.find(q => clean(q.name) === clean(l.item)); if (!p) return 0; return p.geun ? p.geun * l.qty / 600 : (p.price || 0) * l.qty / unitOf(p).step; };
   const m = {}; (o.lines || []).forEach(l => { if (l.xs === "gift") return; if (l.xs === "set") { const s = xsSet(l.sid); m[s.name] = (m[s.name] || 0) + s.price * l.qty; return; } const n = clean(l.item); if (!n || n === "배달비") return; m[n] = (m[n] || 0) + amt(l); });
   const names = Object.keys(m); if (!names.length) return "";
